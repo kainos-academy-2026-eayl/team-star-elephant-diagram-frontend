@@ -1,6 +1,15 @@
 # team-star-elephant-diagram-frontend
 Team Star Elephant Diagram Frontend
 
+## Team presentation
+
+The independent [Astro presentation](presentation/README.md) contains twelve slides,
+speaker notes, reveal steps and a synchronised presenter view. It is a static
+GitHub Pages site; it does not replace or deploy the Express application.
+
+From `presentation/`, run `npm ci` then `npm run dev`. See the presentation
+README for editing, rehearsal and publishing instructions.
+
 ## Run with Docker
 
 Run these commands from this frontend repository with Docker Desktop running.

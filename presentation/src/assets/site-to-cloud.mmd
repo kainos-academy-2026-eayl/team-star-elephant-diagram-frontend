@@ -1,0 +1,64 @@
+---
+title: How the Site, GitHub, GitHub Actions & Azure Work Together
+---
+flowchart TB
+  subgraph CICD["PART 1: HOW CODE GETS DEPLOYED (CI/CD)"]
+    direction LR
+    DEV["<b>1. Developer</b><br/>Writes code & pushes<br/>to main or opens a PR"]
+    GH["<b>2. GitHub</b><br/>Stores Frontend &<br/>Backend code repos"]
+    GHA["<b>3. GitHub Actions</b><br/>Runs tests & linting<br/>Builds Docker images"]
+    TF["<b>4. Terraform</b><br/>Runs in GitHub Actions<br/>Creates & updates Azure"]
+    TFS["<b>Terraform State</b><br/>backend-dev.tfstate<br/>(in seddev storage account)<br/>Remembers what exists in Azure"]
+    DEV -->|git push| GH -->|triggers| GHA -->|then runs| TF -->|saves state| TFS
+  end
+
+  VISITOR["<b>Website Visitor</b><br/>Opens the site<br/>in their browser"]
+
+  subgraph AZ["PART 2: MICROSOFT AZURE (sub-ai-academy-26 · UK South · rg-sed-dev)"]
+    direction TB
+    MI["<b>Managed Identity</b><br/>id-sed-app-dev<br/>Secure login badge for apps<br/>(no hardcoded passwords)"]
+    ACR["<b>Container Registry</b><br/>sedcontainerregistrydev<br/>backend/dev-{GIT_SHA}<br/>frontend/{GIT_SHA}"]
+    KV["<b>Key Vault</b><br/>kv-sed-dev<br/>Safely stores passwords,<br/>DB URL & JWT secrets"]
+    SA["<b>Storage Account</b><br/>seddev<br/>Private blob container<br/>for file storage"]
+
+    subgraph CAE["Container Apps Environment (cae-sed-dev)"]
+      direction LR
+      FE["<b>Frontend Container App</b><br/>FE container<br/>Public (HTTPS)<br/>Shows web pages (Port 3000)"]
+      BE["<b>Backend Container App</b><br/>BE container<br/>Private (Internal only)<br/>App logic (Port 3001)"]
+      PG[("<b>postgres db</b><br/>Sidecar in backend container app<br/>Stores app data<br/>(localhost:5432)")]
+      FE -->|Private API| BE -->|SQL| PG
+    end
+
+    LAW["<b>Log Analytics</b><br/>sed-law-dev<br/>Collects app logs & metrics"]
+    WB["<b>dev workbook</b><br/>Monitoring Dashboard<br/>Charts & health graphs"]
+
+    MI -.->|Gives secure access| CAE
+    ACR -.->|Pulls Docker images| CAE
+    KV -.->|Provides secrets| CAE
+    CAE -.->|Logs| LAW
+    LAW -->|Powers charts| WB
+  end
+
+  GHA -->|Pushes Docker images| ACR
+  TF -.->|Creates & updates Azure| AZ
+  VISITOR -->|HTTPS| FE
+
+  classDef neutral fill:#f8fafc,stroke:#334155,color:#0f172a
+  classDef green   fill:#ecfdf5,stroke:#10b981,color:#064e3b
+  classDef orange  fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+  classDef state   fill:#fffbeb,stroke:#f59e0b,color:#78350f,stroke-dasharray:5 5
+  classDef purple  fill:#faf5ff,stroke:#9333ea,color:#581c87
+  classDef blue    fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+  classDef indigo  fill:#eef2ff,stroke:#4f46e5,color:#312e81
+
+  class DEV,GH,SA neutral
+  class GHA,ACR,PG green
+  class TF orange
+  class TFS state
+  class MI,KV purple
+  class FE,VISITOR,LAW,WB blue
+  class BE indigo
+
+  style CICD fill:#fafafa,stroke:#cbd5e1
+  style AZ fill:#f8fbff,stroke:#1d4ed8,stroke-width:2px
+  style CAE fill:#ffffff,stroke:#2563eb

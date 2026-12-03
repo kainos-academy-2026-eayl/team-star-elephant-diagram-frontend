@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="126" viewBox="0 0 1000 126" fill="none">
+  <rect x="1" y="1" width="998" height="124" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
+  <g stroke="#283583" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="27" width="224" height="72" rx="12" fill="#FFF"/>
+    <rect x="388" y="27" width="224" height="72" rx="12" fill="#FFF"/>
+    <rect x="748" y="27" width="224" height="72" rx="12" fill="#FFF"/>
+    <path d="M271 63H369M360 56L369 63L360 70M631 63H729M720 56L729 63L720 70"/>
+    <rect x="44" y="45" width="17" height="17" rx="3"/>
+    <rect x="66" y="45" width="17" height="17" rx="3"/>
+    <rect x="44" y="67" width="17" height="17" rx="3"/>
+    <rect x="66" y="67" width="17" height="17" rx="3"/>
+    <path d="M411 46H435M411 57H435M411 68H428M411 79H432"/>
+    <path d="M444 48V80H451" stroke="#3C6428" stroke-width="3"/>
+    <circle cx="785" cy="63" r="19"/>
+    <path d="M785 51V63L794 68" stroke="#3C6428" stroke-width="3"/>
+  </g>
+  <g fill="#283583" font-family="Arial, Helvetica, sans-serif">
+    <g font-size="21" font-weight="700">
+      <text x="99" y="60">Container Apps</text>
+      <text x="468" y="60">Log Analytics</text>
+      <text x="820" y="60">30 days</text>
+    </g>
+    <g font-size="16">
+      <text x="99" y="82">Environment logs</text>
+      <text x="468" y="82">Central workspace</text>
+      <text x="820" y="82">Log retention</text>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="320" y="47">Collect</text>
+      <text x="680" y="47">Retain</text>
+    </g>
+  </g>
+</svg>

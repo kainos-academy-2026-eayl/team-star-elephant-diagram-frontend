@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="cloud-title cloud-description">
+  <title id="cloud-title">How the Site, GitHub, GitHub Actions &amp; Azure Work Together</title>
+  <desc id="cloud-description">Deployment runs left to right across the top. Azure services sit below it. A visitor reaches the frontend over HTTPS, which calls the private backend and PostgreSQL sidecar. Managed identity, container images and secrets support the apps; logs feed the monitoring workbook.</desc>
+  <defs>
+    <marker id="cloud-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: "DM Sans Variable", Arial, sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; fill: #283583; }
+      .group-title { font-size: 22px; font-weight: 700; fill: #1e3a8a; }
+      .card { stroke-width: 1.8; rx: 12; }
+      .neutral { fill: #f8fafc; stroke: #334155; }
+      .green { fill: #ecfdf5; stroke: #10b981; }
+      .orange { fill: #fff7ed; stroke: #ea580c; }
+      .state { fill: #fffbeb; stroke: #b77907; stroke-dasharray: 6 5; }
+      .purple { fill: #faf5ff; stroke: #9333ea; }
+      .blue { fill: #eff6ff; stroke: #2563eb; }
+      .indigo { fill: #eef2ff; stroke: #4f46e5; }
+      .card-title { font-size: 22px; font-weight: 700; }
+      .body { font-size: 21px; }
+      .tight { font-size: 19px; }
+      .compact { font-size: 18px; }
+      .edge { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#cloud-arrow); }
+      .dashed { stroke-dasharray: 7 5; }
+      .edge-label { font-size: 18px; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <text class="title" x="800" y="38" text-anchor="middle">How the Site, GitHub, GitHub Actions &amp; Azure Work Together</text>
+
+  <g data-group="CICD">
+    <rect x="12" y="62" width="1576" height="210" rx="16" fill="#fafafa" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="group-title" x="30" y="92">PART 1: HOW CODE GETS DEPLOYED (CI/CD)</text>
+  </g>
+  <g data-group="AZ">
+    <rect x="255" y="340" width="1333" height="544" rx="16" fill="#f8fbff" stroke="#1d4ed8" stroke-width="2"/>
+    <text class="group-title" x="278" y="374">PART 2: MICROSOFT AZURE (sub-ai-academy-26 · UK South · rg-sed-dev)</text>
+  </g>
+  <g data-group="CAE">
+    <rect x="278" y="620" width="960" height="238" rx="14" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+    <text class="group-title" x="296" y="654">Container Apps Environment (cae-sed-dev)</text>
+  </g>
+
+  <g data-edge="DEV-GH"><path class="edge" d="M278 190H350"/><text class="edge-label" x="314" y="115">git push</text></g>
+  <g data-edge="GH-GHA"><path class="edge" d="M600 190H672"/><text class="edge-label" x="636" y="115">triggers</text></g>
+  <g data-edge="GHA-TF"><path class="edge" d="M922 190H994"/><text class="edge-label" x="958" y="115">then runs</text></g>
+  <g data-edge="TF-TFS"><path class="edge" d="M1244 190H1316"/><text class="edge-label" x="1280" y="115">saves state</text></g>
+  <g data-edge="GHA-ACR"><path class="edge" d="M797 254V317H245V391H754V405"/><text class="edge-label" x="754" y="307">Pushes Docker images</text></g>
+  <g data-edge="TF-AZ"><path class="edge dashed" d="M1119 254V340"/><text class="edge-label" x="1262" y="307">Creates &amp; updates Azure</text></g>
+  <g data-edge="MI-CAE"><path class="edge dashed" d="M428 537V620"/><text class="edge-label" x="428" y="585">Gives secure access</text></g>
+  <g data-edge="ACR-CAE"><path class="edge dashed" d="M754 537V620"/><text class="edge-label" x="754" y="585">Pulls Docker images</text></g>
+  <g data-edge="KV-CAE"><path class="edge dashed" d="M1080 537V620"/><text class="edge-label" x="1080" y="585">Provides secrets</text></g>
+  <g data-edge="VISITOR-FE"><path class="edge" d="M218 758H296"/><text class="edge-label" x="257" y="746">HTTPS</text></g>
+  <g data-edge="FE-BE"><path class="edge" d="M536 758H636"/><text class="edge-label" x="586" y="746">Private API</text></g>
+  <g data-edge="BE-PG"><path class="edge" d="M876 758H976"/><text class="edge-label" x="926" y="746">SQL</text></g>
+  <g data-edge="CAE-LAW"><path class="edge dashed" d="M1238 718H1262V696H1290"/><text class="edge-label" x="1262" y="684">Logs</text></g>
+  <g data-edge="LAW-WB"><path class="edge" d="M1425 750V788"/><text class="edge-label" x="1425" y="776">Powers charts</text></g>
+
+  <g data-node="DEV" transform="translate(28 122)">
+    <rect class="card neutral" width="250" height="132"/>
+    <text class="card-title" x="16" y="29">1. Developer</text>
+    <text class="body" x="16" y="60"><tspan x="16">Writes code &amp; pushes</tspan><tspan x="16" dy="25">to main or opens a PR</tspan></text>
+  </g>
+  <g data-node="GH" transform="translate(350 122)">
+    <rect class="card neutral" width="250" height="132"/>
+    <text class="card-title" x="16" y="29">2. GitHub</text>
+    <text class="body" x="16" y="60"><tspan x="16">Stores Frontend &amp;</tspan><tspan x="16" dy="25">Backend code repos</tspan></text>
+  </g>
+  <g data-node="GHA" transform="translate(672 122)">
+    <rect class="card green" width="250" height="132"/>
+    <text class="card-title" x="16" y="29">3. GitHub Actions</text>
+    <text class="body" x="16" y="60"><tspan x="16">Runs tests &amp; linting</tspan><tspan x="16" dy="25">Builds Docker images</tspan></text>
+  </g>
+  <g data-node="TF" transform="translate(994 122)">
+    <rect class="card orange" width="250" height="132"/>
+    <text class="card-title" x="16" y="29">4. Terraform</text>
+    <text class="body tight" x="16" y="60"><tspan x="16">Runs in GitHub Actions</tspan><tspan x="16" dy="25">Creates &amp; updates Azure</tspan></text>
+  </g>
+  <g data-node="TFS" transform="translate(1316 122)">
+    <rect class="card state" width="250" height="140"/>
+    <text class="card-title" x="16" y="29">Terraform State</text>
+    <text class="body compact" x="16" y="54"><tspan x="16">backend-dev.tfstate</tspan><tspan x="16" dy="18">(in seddev storage</tspan><tspan x="16" dy="18">account)</tspan><tspan x="16" dy="18">Remembers what exists</tspan><tspan x="16" dy="18">in Azure</tspan></text>
+  </g>
+  <g data-node="MI" transform="translate(278 405)">
+    <rect class="card purple" width="300" height="132"/>
+    <text class="card-title" x="16" y="29">Managed Identity</text>
+    <text class="body" x="16" y="59"><tspan x="16">id-sed-app-dev</tspan><tspan x="16" dy="25">Secure login badge for apps</tspan><tspan x="16" dy="25">(no hardcoded passwords)</tspan></text>
+  </g>
+  <g data-node="ACR" transform="translate(604 405)">
+    <rect class="card green" width="300" height="132"/>
+    <text class="card-title" x="16" y="29">Container Registry</text>
+    <text class="body" x="16" y="59"><tspan x="16">sedcontainerregistrydev</tspan><tspan x="16" dy="25">backend/dev-{GIT_SHA}</tspan><tspan x="16" dy="25">frontend/{GIT_SHA}</tspan></text>
+  </g>
+  <g data-node="KV" transform="translate(930 405)">
+    <rect class="card purple" width="300" height="132"/>
+    <text class="card-title" x="16" y="29">Key Vault</text>
+    <text class="body" x="16" y="59"><tspan x="16">kv-sed-dev</tspan><tspan x="16" dy="25">Safely stores passwords,</tspan><tspan x="16" dy="25">DB URL &amp; JWT secrets</tspan></text>
+  </g>
+  <g data-node="SA" transform="translate(1256 405)">
+    <rect class="card neutral" width="300" height="132"/>
+    <text class="card-title" x="16" y="29">Storage Account</text>
+    <text class="body" x="16" y="59"><tspan x="16">seddev</tspan><tspan x="16" dy="25">Private blob container</tspan><tspan x="16" dy="25">for file storage</tspan></text>
+  </g>
+  <g data-node="VISITOR" transform="translate(18 685)">
+    <rect class="card blue" width="200" height="145"/>
+    <text class="card-title" x="14" y="29">Website Visitor</text>
+    <text class="body" x="14" y="61"><tspan x="14">Opens the site</tspan><tspan x="14" dy="25">in their browser</tspan></text>
+  </g>
+  <g data-node="FE" transform="translate(296 685)">
+    <rect class="card blue" width="240" height="160"/>
+    <text class="card-title" x="12" y="27"><tspan x="12">Frontend</tspan><tspan x="12" dy="23">Container App</tspan></text>
+    <text class="body" x="12" y="78"><tspan x="12">FE container</tspan><tspan x="12" dy="23">Public (HTTPS)</tspan><tspan x="12" dy="23">Shows web pages</tspan><tspan x="12" dy="23">(Port 3000)</tspan></text>
+  </g>
+  <g data-node="BE" transform="translate(636 685)">
+    <rect class="card indigo" width="240" height="160"/>
+    <text class="card-title" x="12" y="27"><tspan x="12">Backend</tspan><tspan x="12" dy="23">Container App</tspan></text>
+    <text class="body" x="12" y="78"><tspan x="12">BE container</tspan><tspan x="12" dy="25">Private (Internal only)</tspan><tspan x="12" dy="25">App logic (Port 3001)</tspan></text>
+  </g>
+  <g data-node="PG" transform="translate(976 685)">
+    <rect class="card green" width="240" height="160"/>
+    <text class="card-title" x="12" y="29">postgres db</text>
+    <text class="body" x="12" y="57"><tspan x="12">Sidecar in backend</tspan><tspan x="12" dy="24">container app</tspan><tspan x="12" dy="24">Stores app data</tspan><tspan x="12" dy="24">(localhost:5432)</tspan></text>
+  </g>
+  <g data-node="LAW" transform="translate(1290 620)">
+    <rect class="card blue" width="270" height="130"/>
+    <text class="card-title" x="14" y="29">Log Analytics</text>
+    <text class="body" x="14" y="57"><tspan x="14">sed-law-dev</tspan><tspan x="14" dy="25">Collects app logs</tspan><tspan x="14" dy="25">&amp; metrics</tspan></text>
+  </g>
+  <g data-node="WB" transform="translate(1290 788)">
+    <rect class="card blue" width="270" height="82"/>
+    <text class="card-title" x="14" y="25">dev workbook</text>
+    <text class="body" x="14" y="49"><tspan x="14">Monitoring Dashboard</tspan><tspan x="14" dy="24">Charts &amp; health graphs</tspan></text>
+  </g>
+</svg>

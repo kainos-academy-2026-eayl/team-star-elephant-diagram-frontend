@@ -1,0 +1,19 @@
+---
+interface Props {
+	title: string;
+	section: string;
+}
+
+const { title, section } = Astro.props;
+---
+
+<section class="slide" aria-label={title}>
+	<header>
+		<p class="eyebrow">{section}</p>
+		<h1>{title}</h1>
+	</header>
+	<div class="slide-content"><slot /></div>
+	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
+		<slot name="notes" />
+	</aside>
+</section>

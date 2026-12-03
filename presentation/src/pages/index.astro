@@ -1,0 +1,47 @@
+---
+import { slides } from "../deck";
+import "../styles/deck.css";
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Team Star Elephant Diagram: application architecture, cloud delivery and operational trade-offs." />
+		<title>Team Star Elephant Diagram | Project Showcase</title>
+	</head>
+	<body>
+		<a class="skip-link" href="#deck">Skip to slides</a>
+		<header class="toolbar">
+			<a class="brand" href={import.meta.env.BASE_URL}>STAR ELEPHANT <span>/ SHOWCASE</span></a>
+			<div class="tools">
+				<a id="presenter-link" href="?presenter=1" target="_blank" rel="noopener">Presenter view</a>
+				<a id="audience-link" href={import.meta.env.BASE_URL} target="_blank" rel="noopener" hidden>Open audience view</a>
+				<button id="fullscreen" type="button" aria-label="Toggle fullscreen">Fullscreen (F)</button>
+			</div>
+		</header>
+		<div class="workspace">
+			<main id="deck" tabindex="-1" aria-label="Presentation">
+				{slides.map(({ component: Component }) => <Component />)}
+			</main>
+			<aside id="presenter-panel" aria-label="Presenter tools" hidden>
+				<p class="eyebrow">Presenter only</p>
+				<h2>Speaker notes</h2>
+				<div id="notes"></div>
+				<div class="next-preview"><h2>Next slide</h2><p id="next-title"></p></div>
+				<div class="timer"><span id="timer" aria-label="Elapsed presentation time">00:00</span><button id="reset-timer" type="button">Reset timer</button></div>
+			</aside>
+		</div>
+		<footer class="navigation">
+			<div class="nav-buttons"><button id="previous" type="button" aria-label="Previous step">&larr; Back</button><button id="next" type="button" aria-label="Next step">Next &rarr;</button></div>
+			<label class="slide-picker">Slide <select id="slide-select" aria-label="Choose slide">{slides.map(({ title }, index) => <option value={index}>{index + 1}. {title}</option>)}</select></label>
+			<p id="position" aria-live="polite" aria-atomic="true"></p>
+			<progress id="progress" max={slides.length} value="1" aria-label="Slide progress"></progress>
+		</footer>
+		<p class="keyboard-hint">Arrow keys / Space: next step &middot; Shift+Space: back &middot; Home / End: first / last &middot; F: fullscreen</p>
+		<p id="status" role="status"></p>
+		<noscript><p class="noscript">JavaScript is off. All slides are shown below; presentation controls need JavaScript.</p></noscript>
+		<script src="../scripts/presentation.ts"></script>
+	</body>
+</html>

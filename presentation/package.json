@@ -1,0 +1,25 @@
+{
+	"name": "team-star-elephant-presentation",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"check": "astro check",
+		"build": "astro check && astro build",
+		"preview": "astro preview"
+	},
+	"dependencies": {
+		"@fontsource-variable/cormorant-garamond": "5.3.0",
+		"@fontsource-variable/dm-sans": "5.3.0",
+		"astro": "7.4.14",
+		"mermaid": "12.4.1"
+	},
+	"devDependencies": {
+		"@astrojs/check": "0.9.12",
+		"typescript": "6.0.3"
+	},
+	"engines": {
+		"node": ">=22.23.4"
+	}
+}

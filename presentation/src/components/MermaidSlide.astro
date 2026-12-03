@@ -1,0 +1,94 @@
+---
+interface Props {
+	id: string;
+	definition: string;
+	label: string;
+	description?: string;
+	heading?: string;
+}
+
+const { id, definition, label, description = label, heading } = Astro.props;
+---
+
+<section class:list={["slide", "diagram-slide", { "with-heading": Boolean(heading) }]} aria-label={label}>
+	{heading && <h1>{heading}</h1>}
+	<div id={id} class="mermaid-diagram" data-definition={definition} role="img" aria-label={description} aria-busy="true">
+		Rendering diagram...
+	</div>
+</section>
+
+<script>
+	const mermaidReady = import("mermaid").then(({ default: mermaid }) => {
+		mermaid.initialize({
+			startOnLoad: false,
+			securityLevel: "strict",
+			theme: "base",
+			themeVariables: {
+				fontFamily: '"DM Sans Variable", Arial, sans-serif',
+				fontSize: "18px",
+				primaryColor: "#eef3f8",
+				primaryTextColor: "#252d4f",
+				primaryBorderColor: "#283583",
+				lineColor: "#283583",
+				clusterBkg: "#f5f7f3",
+				clusterBorder: "#bcccb3",
+			},
+			flowchart: { htmlLabels: false, useMaxWidth: false },
+		});
+		return mermaid;
+	});
+
+	for (const container of document.querySelectorAll<HTMLElement>(".mermaid-diagram")) {
+		try {
+			const mermaid = await mermaidReady;
+			await document.fonts.ready;
+			const definition = container.dataset.definition;
+			if (!definition) throw new Error("Diagram source is missing.");
+			const { svg } = await mermaid.render(`${container.id}-svg`, definition);
+			container.innerHTML = svg;
+		} catch (error) {
+			console.error(`Diagram rendering failed: ${container.id}`, error);
+			container.textContent = `The diagram could not be rendered: ${error instanceof Error ? error.message : String(error)}`;
+			container.setAttribute("role", "alert");
+		} finally {
+			container.setAttribute("aria-busy", "false");
+		}
+	}
+</script>
+
+<style>
+	.diagram-slide {
+		padding: 1.5%;
+	}
+	.diagram-slide:not([hidden]) {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+	}
+	.diagram-slide.with-heading {
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 0.6em;
+	}
+	.diagram-slide h1 {
+		margin: 0.2em 0.25em 0;
+	}
+	.mermaid-diagram {
+		min-width: 0;
+		min-height: 0;
+		display: grid;
+		place-items: center;
+	}
+	.mermaid-diagram :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+	}
+	@media (max-width: 800px) {
+		.diagram-slide {
+			overflow-x: auto;
+		}
+		.mermaid-diagram {
+			min-width: 720px;
+		}
+	}
+</style>

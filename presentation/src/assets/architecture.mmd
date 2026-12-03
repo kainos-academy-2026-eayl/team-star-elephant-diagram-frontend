@@ -1,0 +1,54 @@
+flowchart LR
+  subgraph DEV["Dev"]
+    direction TB
+    subgraph CAE_DEV["cae-sed-dev · Container Apps Env"]
+      direction TB
+      subgraph BEAPP_DEV["backend container app"]
+        BE_DEV["BE container"] <--> PG_DEV[("postgres db")]
+      end
+      subgraph FEAPP_DEV["frontend container app"]
+        FE_DEV["FE container"]
+      end
+    end
+    subgraph ST_DEV["seddev · storage account"]
+      TF_DEV["backend-dev.tfstate"]
+    end
+    subgraph LAW_DEV["sed-law-dev · Log Analytics"]
+      WB_DEV["dev workbook"]
+    end
+    KV_DEV[("kv-sed-dev · Key Vault")]
+    subgraph ACR_DEV["sedcontainerregistrydev · ACR"]
+      IMG_BE_DEV["backend/dev-{GIT_SHA}"]
+      IMG_FE_DEV["frontend/{GIT_SHA}"]
+    end
+  end
+
+  subgraph PROD["Prod"]
+    direction TB
+    subgraph CAE_PROD["cae-sed-prod · Container Apps Env"]
+      direction TB
+      subgraph BEAPP_PROD["backend container app"]
+        BE_PROD["BE container"] <--> PG_PROD[("postgres db")]
+      end
+      subgraph FEAPP_PROD["frontend container app"]
+        FE_PROD["FE container"]
+      end
+    end
+    subgraph ST_PROD["sedprod · storage account"]
+      TF_PROD["backend-prod.tfstate"]
+    end
+    subgraph LAW_PROD["sed-law-prod · Log Analytics"]
+      WB_PROD["prod workbook"]
+    end
+    KV_PROD[("kv-sed-prod · Key Vault")]
+    subgraph ACR_PROD["sedcontainerregistryprod · ACR"]
+      IMG_BE_PROD["backend/prod-{GIT_SHA}"]
+      IMG_FE_PROD["frontend/{GIT_SHA}"]
+    end
+  end
+
+  %% Layout only: keep the two disconnected environments side by side.
+  DEV ~~~ PROD
+
+  classDef env fill:#0b1220,stroke:#3b82f6,color:#e5e7eb
+  class CAE_DEV,CAE_PROD env

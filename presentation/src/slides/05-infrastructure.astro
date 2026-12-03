@@ -1,0 +1,32 @@
+---
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Infrastructure described in code." section="05 / Terraform">
+	<div class="columns">
+		<div class="card">
+			<h2>Terraform manages</h2>
+			<ul>
+				<li>Resource group and private Blob container</li>
+				<li>Container Registry and managed identity</li>
+				<li>Key Vault and secret references</li>
+				<li>Container Apps environment and both apps</li>
+				<li>Log Analytics workspace</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h2>Explicit boundaries</h2>
+			<ul>
+				<li>Images must exist before deployment.</li>
+				<li>Secret references are not secret values.</li>
+				<li>The state store is configured separately.</li>
+				<li>Database durability is still a gap.</li>
+			</ul>
+		</div>
+	</div>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: infrastructure owner.</p>
+		<p>Evidence: backend/my-infrastructure/main.tf and providers.tf. Show a short, sanitised Terraform plan in the demo, not the complete resource configuration. Explain desired state and plan-before-apply.</p>
+		<p>Do not claim Terraform creates the referenced application secret values or that the storage account shown here is the remote-state account. Role assignments may live elsewhere: confirm those before discussing specific permissions.</p>
+	</Fragment>
+</Slide>

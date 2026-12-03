@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="154" viewBox="0 0 1000 154" fill="none">
+  <rect x="1" y="1" width="998" height="152" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
+  <path d="M118 65H881" stroke="#A7B2CF" stroke-width="2"/>
+  <path d="M249 59L257 65L249 71M443 59L451 65L443 71M637 59L645 65L637 71M831 59L839 65L831 71" stroke="#283583" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#FFF" stroke="#283583" stroke-width="2">
+    <rect x="65" y="30" width="102" height="68" rx="12"/>
+    <rect x="257" y="30" width="102" height="68" rx="12"/>
+    <rect x="451" y="30" width="102" height="68" rx="12"/>
+    <rect x="645" y="30" width="102" height="68" rx="12"/>
+    <rect x="839" y="30" width="102" height="68" rx="12"/>
+  </g>
+  <g stroke="#283583" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M94 51L82 64L94 77M138 51L150 64L138 77M122 47L110 81"/>
+    <path d="M282 51L308 40L334 51V78L308 90L282 78V51ZM282 51L308 64L334 51M308 64V90"/>
+    <path d="M471 78H533M477 51H527V78H477V51ZM489 87H515"/>
+    <path d="M671 43H713L722 52V87H671V43ZM713 43V54H722M682 65H710M682 75H704"/>
+    <path d="M875 85V68A15 15 0 0 1 905 68V85M871 85H909V92H871V85ZM890 42V51"/>
+  </g>
+  <path d="M492 64L500 72L514 57M686 55L690 59L697 50" stroke="#3C6428" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#283583" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">
+    <text x="116" y="129">Code checks</text>
+    <text x="308" y="129">Image registry</text>
+    <text x="502" y="129">Development</text>
+    <text x="696" y="129">Saved plan</text>
+    <text x="890" y="129">Manual apply</text>
+  </g>
+</svg>

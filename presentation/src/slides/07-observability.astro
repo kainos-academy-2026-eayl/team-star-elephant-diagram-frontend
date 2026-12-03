@@ -1,0 +1,23 @@
+---
+import logging from "../assets/logging.svg?url";
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Logs are a start, not an alerting strategy." section="07 / Observability">
+	<img class="technical-visual" src={logging} width="1000" height="126" alt="Configured logging path: Container Apps environment logs are collected in a central Log Analytics workspace and retained for 30 days." />
+	<div class="columns">
+		<div class="card">
+			<h2>Configured in Terraform</h2>
+			<ul><li>Container Apps environment logs</li><li>Central Log Analytics workspace</li><li>30-day log retention</li></ul>
+		</div>
+		<div class="card">
+			<h2>Verify before presenting</h2>
+			<ul><li>Availability, errors and response latency</li><li>Restarts, replica health and resources</li><li>Alert thresholds and notification delivery</li></ul>
+		</div>
+	</div>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: observability owner.</p>
+		<p>The reviewed main.tf provisions a Log Analytics workspace and connects the Container Apps environment. It does not show alert rules or action groups. If these were configured manually or in other files, verify them and update this slide.</p>
+		<p>Show one focused, sanitised query or chart. Explain the operational question it answers. Do not claim the suggested metrics or alerting are already implemented.</p>
+	</Fragment>
+</Slide>

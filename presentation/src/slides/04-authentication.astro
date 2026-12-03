@@ -1,0 +1,18 @@
+---
+import identity from "../assets/identity.svg?url";
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Identity instead of stored passwords." section="04 / Authentication and approvals">
+	<img class="technical-visual" src={identity} width="1000" height="130" alt="A GitHub workflow sends its identity token to Azure for OIDC verification, then uses a short-lived access token to reach Azure resources." />
+	<div class="cards">
+		<div class="card"><h2>GitHub to Azure</h2><p>OIDC exchanges a GitHub identity token for short-lived Azure access.</p><code>id-token: write</code></div>
+		<div class="card"><h2>App to services</h2><p>User-assigned managed identity pulls registry images and resolves backend Key Vault secrets.</p></div>
+		<div class="card"><h2>Production gate</h2><p>Manual apply targets the <code>prod</code> GitHub environment.</p><p class="muted">Confirm required reviewers in settings.</p></div>
+	</div>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: pipeline or security owner.</p>
+		<p>Explain OIDC in one sentence: GitHub proves which workflow is running and Azure issues temporary access, rather than storing an Azure client password. Client, tenant and subscription identifiers are still configuration; do not display them here.</p>
+		<p>Press next once to reveal the reminder. Azure role assignments and GitHub environment protections must be checked separately. Do not assert that a manual workflow automatically guarantees a second person's approval.</p>
+	</Fragment>
+</Slide>

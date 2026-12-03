@@ -3,3 +3,4 @@ dist/
 .env
 .certs/
 code_reviews/
+presentation/.astro/

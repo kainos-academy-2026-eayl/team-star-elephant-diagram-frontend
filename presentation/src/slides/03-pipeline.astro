@@ -1,0 +1,24 @@
+---
+import pipeline from "../assets/pipeline.svg?url";
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="A traceable path to deployment." section="03 / Pipeline">
+	<div class="pipeline-stages">
+		<img class="technical-visual" src={pipeline} width="1000" height="154" alt="Delivery stages: code checks, image registry, development environment, saved Terraform plan and manual production apply." />
+		<ol class="steps">
+			<li><strong>Check</strong><span>PR workflows test and build; frontend CI also lints.</span></li>
+			<li><strong>Publish</strong><span>Main pushes build container images and push to ACR.</span></li>
+			<li><strong>Deploy dev</strong><span>Backend workflow: Terraform init, validate, plan, apply.</span></li>
+			<li><strong>Plan prod</strong><span>Review the saved plan and selected image tags.</span></li>
+			<li><strong>Apply prod</strong><span>Manual workflow; prod environment; promote images, apply saved plan.</span></li>
+		</ol>
+	</div>
+	<p class="callout">Important: dev deployment uses configured image-tag variables, not automatically the image just built.</p>
+	<Fragment slot="notes">
+		<p>Suggested time: 90 seconds. Presenter: pipeline owner.</p>
+		<p>Evidence: frontend/.github/workflows/ci.yml, frontend.yml and backend/.github/workflows/backend.yml. Frontend CI and image publication are separate workflows: do not claim image publication waits for CI.</p>
+		<p>Dev Terraform reads BACKEND_IMAGE_TAG and FRONTEND_IMAGE_TAG repository variables. Production can resolve tags from dev ACR or accept explicit tags. Prefer selecting known tags in the demo rather than assuming newest means tested.</p>
+		<p>Production apply only runs on workflow_dispatch on main when PROD_PLAN_ONLY is not true. The prod environment is referenced in YAML; required-reviewer rules must be verified in GitHub settings.</p>
+	</Fragment>
+</Slide>
