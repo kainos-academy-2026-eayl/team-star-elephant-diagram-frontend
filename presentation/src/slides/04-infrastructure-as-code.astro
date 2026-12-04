@@ -2,7 +2,7 @@
 import Slide from "../components/Slide.astro";
 ---
 
-<Slide presenter={Astro.props.presenter} title="Infrastructure as code." section="05 / Terraform">
+<Slide presenter={Astro.props.presenter} title="Infrastructure as code." section="05 / Terraform Overview">
 	<div class="columns">
 		<div class="card">
 			<h2>Terraform manages</h2>
@@ -27,6 +27,6 @@ import Slide from "../components/Slide.astro";
 	<Fragment slot="notes">
 		<p>Suggested time: 75 seconds. Presenter: infrastructure owner.</p>
 		<p>Terraform is a tool that lets us define cloud resources in configuration files instead of creating them manually. In our project, it manages Azure resources such as Container Apps, resource groups, storage and monitoring. terraform plan compares what terraform thinks is reality, the statefile, and the proposed changes, what is in the config. terraform apply actually acts on these changes. This makes our infrastructure repeatable, version-controlled and easier to maintain across dev and production.</p>
-		<p>Do not claim Terraform creates the referenced application secret values. Show only a short, sanitised plan, never complete state.</p>
+		<p>We moved from local to remote Terraform state so the whole team and our pipeline could work from one shared source of truth. Local state could become outdated or differ between laptops, leading to conflicting changes. Storing state remotely in Azure Storage keeps it consistent, supports access controls and uses state locking to prevent simultaneous changes.</p>
 	</Fragment>
 </Slide>
