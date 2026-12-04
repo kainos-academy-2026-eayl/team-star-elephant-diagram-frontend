@@ -3,6 +3,7 @@ import Presenter from "../components/Presenter.astro";
 
 const { presenter } = Astro.props;
 const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
+const posterSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview-poster.jpg`;
 ---
 
 <section class="slide site-overview-slide" aria-label="Site overview (running on prod)">
@@ -19,6 +20,7 @@ const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
 		<video
 			class="site-overview-video"
 			src={videoSrc}
+			poster={posterSrc}
 			controls
 			playsinline
 			preload="metadata"

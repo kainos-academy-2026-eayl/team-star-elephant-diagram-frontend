@@ -2,10 +2,11 @@
 import DemoSlide from "../components/DemoSlide.astro";
 
 const videoSrc = `${import.meta.env.BASE_URL}pipeline-demo.mp4`;
+const posterSrc = `${import.meta.env.BASE_URL}pipeline-demo-poster.jpg`;
 ---
 
 <DemoSlide presenter={Astro.props.presenter} title="Pipeline demo video">
-	<video src={videoSrc} controls playsinline preload="metadata" aria-label="Pipeline demo recording">
+	<video src={videoSrc} poster={posterSrc} controls playsinline preload="metadata" aria-label="Pipeline demo recording">
 		Your browser does not support HTML5 video.
 		<a href={videoSrc}>Download the pipeline recording.</a>
 	</video>
