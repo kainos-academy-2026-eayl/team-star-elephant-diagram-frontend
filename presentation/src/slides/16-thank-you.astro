@@ -1,17 +1,13 @@
 ---
+import kainosLogo from "../assets/kainos-logo-white.png";
 import Presenter from "../components/Presenter.astro";
+import teamPhoto from "../assets/team-photo.jpeg";
 
 const { presenter } = Astro.props;
 const ribbons = Array.from({ length: 28 }, (_, index) => {
 	const offset = index * 6;
 	return `M ${650 + offset} 790 C ${550 + offset} ${420 + offset}, ${1040 - offset} ${670 - offset}, ${1010 + offset} ${180 - offset} S ${1180 + offset} ${60 + offset}, ${1440 + offset} 580`;
 });
-const topics = [
-	"Architecture & Azure",
-	"Terraform & OIDC",
-	"CI/CD & Testing",
-	"Observability & WAF",
-];
 ---
 
 <section class="slide thank-you-slide" aria-label="Thank you">
@@ -40,29 +36,23 @@ const topics = [
 			)}
 		</g>
 	</svg>
-	<header class="thank-you-brand">kainos<span class="thank-you-brand-divider" aria-hidden="true"></span><span class="thank-you-academy">Technologist<br />Academy</span></header>
+	<header class="thank-you-brand"><img class="thank-you-logo" src={kainosLogo.src} width={kainosLogo.width} height={kainosLogo.height} alt="Kainos" /><span class="thank-you-brand-divider" aria-hidden="true"></span><span class="thank-you-academy">Technologist<br />Academy</span></header>
 	<div class="thank-you-center">
 		<h1>Thank you.</h1>
 		<p class="thank-you-sub">Any questions?</p>
-		<div class="qa-section">
-			<p class="qa-label">Ask us about</p>
-			<div class="qa-topics">
-				{topics.map((topic, index) => (
-					<span class="qa-pill" style={`animation-delay: ${200 + index * 65}ms;`}>{topic}</span>
-				))}
-			</div>
-		</div>
 	</div>
 	<div class="thank-you-footer">
 		<div class="thank-you-details">
 			<p class="thank-you-team">Team Star Elephant Diagram</p>
 			<p class="thank-you-members">Rose Aby, Adam Downie, Karen O’Rourke, Dáire Litter</p>
 		</div>
-		<span class="thank-you-status"><span class="status-dot" aria-hidden="true"></span>SEDSHED &middot; Live on Azure Container Apps</span>
 	</div>
+	<figure class="team-photo">
+		<img src={teamPhoto.src} width={teamPhoto.width} height={teamPhoto.height} alt="Team Star Elephant Diagram making a heart with their hands: Adam, Rose, Dáire and Karen." />
+	</figure>
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
-		<p>Presenter: Dáire. Open the floor for 5 minutes of questions. Use the topic pills as prompts if anyone wants to dive deeper into Azure architecture, Terraform/OIDC, CI/CD &amp; testing, or observability &amp; WAF findings.</p>
+		<p>Presenter: Dáire. Open the floor for 5 minutes of questions.</p>
 	</aside>
 </section>
 
@@ -74,7 +64,6 @@ const topics = [
 		padding: 5%;
 		color: #fff;
 		background: linear-gradient(122deg, #283583 10%, #304575 47%, #3c674e 77%, #3c6428 100%);
-		border-top: 4px solid #8bd16a;
 	}
 	.thank-you-slide:not([hidden]) {
 		display: flex;
@@ -91,13 +80,18 @@ const topics = [
 	.thank-you-brand {
 		display: flex;
 		align-items: center;
-		gap: 0.65em;
+		gap: 0.32em;
 		font-size: 2.15em;
 		font-weight: 400;
 		letter-spacing: -0.055em;
 		border-bottom: none;
 		padding-bottom: 0;
 		margin-bottom: 0;
+	}
+	.thank-you-logo {
+		display: block;
+		height: 0.95em;
+		width: auto;
 	}
 	.thank-you-brand-divider {
 		width: 1px;
@@ -108,6 +102,34 @@ const topics = [
 		font-size: 0.28em;
 		line-height: 1.35;
 		letter-spacing: 0.06em;
+	}
+	.team-photo {
+		position: absolute;
+		top: 50%;
+		right: 5%;
+		width: 40%;
+		margin: 0;
+		border-radius: 0.7em;
+		overflow: hidden;
+		border: 1px solid #ffffff40;
+		box-shadow: 0 24px 50px -20px #0d1628cc;
+		transform: translateY(-50%);
+		animation: teamPhotoIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+	}
+	.team-photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	@keyframes teamPhotoIn {
+		from {
+			opacity: 0;
+			transform: translateY(calc(-50% + 16px));
+		}
+		to {
+			opacity: 1;
+			transform: translateY(-50%);
+		}
 	}
 	.thank-you-center {
 		margin: 0.2em 0;
@@ -124,46 +146,10 @@ const topics = [
 	}
 	.thank-you-sub {
 		color: #d7f0c9;
-		font-size: 1.3em;
-		margin: 0.35em 0 0;
+		font-size: 1.6em;
+		margin: 0.4em 0 0;
 		animation: thankYouReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
 	}
-	.qa-section {
-		margin-top: 1.1em;
-	}
-	.qa-label {
-		font-size: 0.52em;
-		font-weight: 700;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: #9be878;
-		margin: 0 0 0.6em;
-	}
-	.qa-topics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45em;
-		max-width: 30em;
-	}
-	.qa-pill {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.38em 0.82em;
-		border-radius: 999px;
-		background: #ffffff18;
-		border: 1px solid #ffffff38;
-		backdrop-filter: blur(8px);
-		color: #fff;
-		font-size: 0.62em;
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
-		animation: thankYouReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-	.qa-pill:hover {
-		background: #8bd16a2e;
-		border-color: #9be878aa;
-		transform: translateY(-2px);
 	}
 	.thank-you-footer {
 		display: flex;
@@ -185,27 +171,6 @@ const topics = [
 	.thank-you-details {
 		border-left: 3px solid #8bd16a;
 		padding-left: 0.85em;
-	}
-	.thank-you-status {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45em;
-		padding: 0.36em 0.8em;
-		border-radius: 999px;
-		background: #0d162845;
-		border: 1px solid #ffffff2b;
-		color: #e4f7da;
-		font-size: 0.56em;
-		font-weight: 600;
-		letter-spacing: 0.03em;
-	}
-	.status-dot {
-		width: 0.5em;
-		height: 0.5em;
-		border-radius: 50%;
-		background: #9be878;
-		box-shadow: 0 0 0 0 #9be87888;
-		animation: statusPulse 2.2s ease-out infinite;
 	}
 	.thank-you-slide :global(.presenter-tag) {
 		color: #ffffffb8;
@@ -250,17 +215,6 @@ const topics = [
 			stroke-dashoffset: 0;
 		}
 	}
-	@keyframes statusPulse {
-		0% {
-			box-shadow: 0 0 0 0 #9be87888;
-		}
-		70% {
-			box-shadow: 0 0 0 0.45em #9be87800;
-		}
-		100% {
-			box-shadow: 0 0 0 0 #9be87800;
-		}
-	}
 	@keyframes thankYouReveal {
 		from {
 			opacity: 0;
@@ -272,11 +226,10 @@ const topics = [
 		}
 	}
 	@media (prefers-reduced-motion: reduce), print {
+		.team-photo,
 		.thank-you-center,
 		.thank-you-sub,
-		.qa-pill,
 		.thank-you-footer,
-		.status-dot,
 		.wave-group,
 		.ribbon-glow {
 			animation: none;
@@ -286,6 +239,13 @@ const topics = [
 		}
 	}
 	@media (max-width: 800px) {
+		.team-photo {
+			position: static;
+			width: 100%;
+			transform: none;
+			animation: none;
+			margin: 1em 0;
+		}
 		.thank-you-slide h1 {
 			font-size: 2.3em;
 		}

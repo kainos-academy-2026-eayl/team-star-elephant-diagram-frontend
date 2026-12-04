@@ -15,22 +15,16 @@ const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
 			<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>Production &middot; Azure Container Apps</span>
 		</div>
 	</header>
-	<div class="site-overview-frame">
-		<div class="browser-chrome" aria-hidden="true">
-			<span class="chrome-dots"><i></i><i></i><i></i></span>
-			<span class="chrome-url">sed-frontend-prod &middot; SEDSHED</span>
-		</div>
-		<div class="site-overview-media">
-			<video
-				class="site-overview-video"
-				src={videoSrc}
-				controls
-				playsinline
-				preload="metadata"
-			>
-				Your browser does not support HTML5 video.
-			</video>
-		</div>
+	<div class="site-overview-stage">
+		<video
+			class="site-overview-video"
+			src={videoSrc}
+			controls
+			playsinline
+			preload="metadata"
+		>
+			Your browser does not support HTML5 video.
+		</video>
 	</div>
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
@@ -87,60 +81,25 @@ const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
 		box-shadow: 0 0 0 0 #61a83f80;
 		animation: livePulse 2.2s ease-out infinite;
 	}
-	.site-overview-frame {
-		flex: 1 1 auto;
-		min-height: 0;
-		display: flex;
-		flex-direction: column;
-		border-radius: 0.65em;
-		overflow: hidden;
-		border: 1px solid #d2d7e2;
-		box-shadow: 0 14px 36px -18px #28358340;
-		background: #0d1117;
-		animation: slideRise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-	.browser-chrome {
-		flex: 0 0 auto;
-		display: flex;
-		align-items: center;
-		gap: 0.75em;
-		padding: 0.4em 0.75em;
-		background: linear-gradient(90deg, #1f274c 0%, #283583 100%);
-		border-bottom: 1px solid #ffffff1a;
-	}
-	.chrome-dots {
-		display: inline-flex;
-		gap: 0.3em;
-	}
-	.chrome-dots i {
-		display: block;
-		width: 0.42em;
-		height: 0.42em;
-		border-radius: 50%;
-		background: #ffffff4d;
-	}
-	.chrome-dots i:first-child {
-		background: #8bd16a;
-	}
-	.chrome-url {
-		font-size: 0.52em;
-		font-weight: 600;
-		letter-spacing: 0.05em;
-		color: #ffffffcc;
-	}
-	.site-overview-media {
+	.site-overview-stage {
 		flex: 1 1 auto;
 		min-height: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: #0d1117;
 	}
 	.site-overview-video {
 		display: block;
-		width: 100%;
 		height: 100%;
+		width: auto;
+		max-width: 100%;
+		aspect-ratio: 1920 / 1212;
 		object-fit: contain;
+		background: #0d1117;
+		border-radius: 0.6em;
+		border: 1px solid #d2d7e2;
+		box-shadow: 0 18px 40px -22px #28358366;
+		animation: slideRise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 	@keyframes livePulse {
 		0% {
@@ -165,7 +124,7 @@ const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.live-dot,
-		.site-overview-frame {
+		.site-overview-video {
 			animation: none;
 		}
 	}

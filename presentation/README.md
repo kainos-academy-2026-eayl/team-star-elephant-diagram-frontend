@@ -88,9 +88,11 @@ boxes. Complete the following with verified team details:
 1. Confirm the cover's team names and date; assign speakers in every notes block.
 2. Replace `[Placeholder]` content on the goal, workbooks, email alerts,
    reflections, AI and key takeaways slides (3, 11, 12, 14, 15, 16).
-3. Prepare the demos for the blank slides: the production site (slide 2) and
-   the pipeline video (slide 9). Demo slides use
-   [DemoSlide.astro](src/components/DemoSlide.astro) and are intentionally empty.
+3. Rehearse the recorded demos: the production site (slide 2) and
+   the pipeline video (slide 9). The pipeline recording is stored at
+   [pipeline-demo.mp4](public/pipeline-demo.mp4); replace that file to update it.
+   It has playback controls, does not autoplay, and pauses when leaving the slide.
+   Check recordings for secrets before publishing.
 4. The WAF review (slide 13) shows
    [sed-waf-performance.png](public/sed-waf-performance.png); replace the
    file to update it.
@@ -102,7 +104,8 @@ configuration, not proof that resources are deployed or GitHub approvals are
 enabled. In particular:
 
 - PostgreSQL is an ephemeral sidecar; no persistent volume is configured.
-- Dev uses repository image-tag variables, not automatically the just-built SHA.
+- Dev deploys the just-built backend image and the newest frontend image in ACR
+  (or the `FRONTEND_IMAGE_TAG` override); frontend pushes do not deploy by themselves.
 - Frontend image publication does not wait for the separate CI workflow.
 - Production apply is manual and references the `prod` environment; verify
   required reviewers separately.

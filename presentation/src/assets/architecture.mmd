@@ -50,5 +50,11 @@ flowchart LR
   %% Layout only: keep the two disconnected environments side by side.
   DEV ~~~ PROD
 
-  classDef env fill:#0b1220,stroke:#3b82f6,color:#e5e7eb
+  classDef env fill:#283583,stroke:#283583,color:#ffffff
+  classDef devEnv fill:#f4f8f1,stroke:#61a83f,color:#3c6428
+  classDef prodEnv fill:#f2f4fa,stroke:#283583,color:#283583
+  classDef store fill:#e6f1ec,stroke:#2f6b57,color:#1f4a3c
   class CAE_DEV,CAE_PROD env
+  class DEV devEnv
+  class PROD prodEnv
+  class KV_DEV,KV_PROD,PG_DEV,PG_PROD store

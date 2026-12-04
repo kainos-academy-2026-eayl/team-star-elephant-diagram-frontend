@@ -13,7 +13,7 @@
     <path d="M769 51H786V78H769V51ZM761 78H794M765 44H790M775 58H780M775 65H780"/>
   </g>
   <g fill="#283583" font-family="Arial, Helvetica, sans-serif">
-    <g font-size="21" font-weight="700">
+    <g font-size="19" font-weight="700">
       <text x="87" y="61">GitHub workflow</text>
       <text x="447" y="61">Azure trust</text>
       <text x="808" y="61">Azure resources</text>

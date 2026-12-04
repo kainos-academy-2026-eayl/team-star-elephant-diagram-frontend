@@ -15,7 +15,7 @@ import karenPhoto from "../assets/email-alert-karen.jpeg";
 		<a class="alert-media alert-media--screenshot" href={alertEmailScreenshot.src} target="_blank" rel="noopener" title="Open full-size alert email screenshot in a new tab">
 			<img src={alertEmailScreenshot.src} width={alertEmailScreenshot.width} height={alertEmailScreenshot.height} alt="Delivered Azure Monitor Sev2 alert email for alert-sed-frontend-5xx-dev." />
 		</a>
-		<a class="alert-media alert-media--screenshot" href={cpuUsageScreenshot.src} target="_blank" rel="noopener" title="Open full-size CPU usage screenshot in a new tab">
+		<a class="alert-media alert-media--chart" href={cpuUsageScreenshot.src} target="_blank" rel="noopener" title="Open full-size CPU usage screenshot in a new tab">
 			<img src={cpuUsageScreenshot.src} width={cpuUsageScreenshot.width} height={cpuUsageScreenshot.height} alt="Azure Monitor CPU usage chart for sed-backend-dev-2764 and sed-frontend-dev-2764." />
 		</a>
 		<a class="alert-media alert-media--photo" href={karenPhoto.src} target="_blank" rel="noopener" title="Open full-size photo in a new tab">
@@ -47,32 +47,39 @@ import karenPhoto from "../assets/email-alert-karen.jpeg";
 	}
 	.alert-gallery {
 		display: grid;
-		grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr) minmax(0, 0.38fr);
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.5fr);
 		gap: 1cqi;
-		align-items: center;
+		height: 19cqi;
 		margin: 0.8cqi 0;
 	}
 	.alert-media {
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		display: block;
+		min-height: 0;
 		background: #fff;
 		border: 1px solid #dfe3da;
 		border-radius: 0.6cqi;
 		overflow: hidden;
 		box-shadow: 0 6px 18px -10px #28358333;
 		cursor: zoom-in;
+		transition: transform 200ms ease, box-shadow 200ms ease;
+	}
+	.alert-media:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 26px -16px #28358345;
 	}
 	.alert-media img {
 		display: block;
 		width: 100%;
-		height: auto;
-		max-height: 20cqi;
+		height: 100%;
+		object-fit: cover;
+		object-position: top center;
+	}
+	.alert-media--chart img {
 		object-fit: contain;
+		object-position: center;
 	}
 	.alert-media--photo img {
-		max-height: 15cqi;
-		object-fit: contain;
+		object-position: center;
 	}
 	.alert-callout {
 		font-size: 1.25cqi;
@@ -82,10 +89,10 @@ import karenPhoto from "../assets/email-alert-karen.jpeg";
 	@media (max-width: 800px) {
 		.alert-gallery {
 			grid-template-columns: 1fr;
+			height: auto;
 		}
-		.alert-media img,
-		.alert-media--photo img {
-			max-height: none;
+		.alert-media img {
+			height: auto;
 		}
 		.alert-media--photo {
 			max-width: 12rem;

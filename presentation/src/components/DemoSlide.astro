@@ -11,8 +11,25 @@ const { presenter, title } = Astro.props;
 
 <section class="slide demo-slide" aria-label={title}>
 	<p class="eyebrow">Demo</p>
+	<slot />
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
 		<slot name="notes" />
 	</aside>
 </section>
+
+<style>
+	.demo-slide:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6em;
+	}
+	.demo-slide :global(video) {
+		flex: 1;
+		min-height: 0;
+		width: 100%;
+		object-fit: contain;
+		background: #0d1117;
+		border-radius: 0.4em;
+	}
+</style>

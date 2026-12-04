@@ -38,20 +38,20 @@ export const slides = [
 	{
 		title: "A traceable path to deployment",
 		component: Pipeline,
-		presenter: "Rose & Adam",
+		presenter: "Adam",
 	},
 	{
 		title: "Identity instead of stored passwords",
 		component: Identity,
-		presenter: "Rose",
+		presenter: "Adam",
 	},
-	{ title: "Demo: Pipeline video", component: PipelineDemo, presenter: "Adam" },
+	{ title: "Demo: Pipeline video", component: PipelineDemo, presenter: "Rose" },
 	{
 		title: "Observability overview",
 		component: Observability,
 		presenter: "Karen",
 	},
-	{ title: "Workbooks", component: Workbooks, presenter: "Karen" },
+	{ title: "Workbooks", component: Workbooks, presenter: "Dáire" },
 	{ title: "Email alerts", component: EmailAlerts, presenter: "Karen" },
 	{
 		title: "Well-Architected Framework review",
@@ -64,6 +64,6 @@ export const slides = [
 		presenter: "Karen",
 	},
 	{ title: "AI & testing", component: AiAssistance, presenter: "Dáire" },
-	{ title: "3 key takeaways", component: KeyTakeaways, presenter: "Dáire" },
+	{ title: "3 key takeaways", component: KeyTakeaways, presenter: "Rose" },
 	{ title: "Thank you", component: ThankYou, presenter: "Dáire" },
 ];

@@ -14,11 +14,11 @@ import Slide from "../components/Slide.astro";
 			<li><strong>Apply prod</strong><span>Manual workflow; prod environment; promote images, apply saved plan.</span></li>
 		</ol>
 	</div>
-	<p class="callout">Important: dev deployment uses configured image-tag variables, not automatically the image just built.</p>
+	<p class="callout">On every backend push to main, dev deploys the backend image just built alongside the latest frontend image in ACR.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 90 seconds. Presenter: pipeline owner.</p>
 		<p>Evidence: frontend/.github/workflows/ci.yml, frontend.yml and backend/.github/workflows/backend.yml. Frontend CI and image publication are separate workflows: do not claim image publication waits for CI.</p>
-		<p>Dev Terraform reads BACKEND_IMAGE_TAG and FRONTEND_IMAGE_TAG repository variables. Production can resolve tags from dev ACR or accept explicit tags. Prefer selecting known tags in the demo rather than assuming newest means tested.</p>
+		<p>Dev deploy (backend.yml, push to main) uses the backend tag just pushed (dev-&lt;sha&gt;) and resolves the frontend to the newest tag in dev ACR, unless the FRONTEND_IMAGE_TAG repository variable overrides it. A frontend push only publishes an image; it goes live in dev on the next backend deploy. Production defaults to the latest dev ACR tags (or explicit inputs) and promotes dev-* to prod-*.</p>
 		<p>Production apply only runs on workflow_dispatch on main when PROD_PLAN_ONLY is not true. The prod environment is referenced in YAML; required-reviewer rules must be verified in GitHub settings.</p>
 	</Fragment>
 </Slide>

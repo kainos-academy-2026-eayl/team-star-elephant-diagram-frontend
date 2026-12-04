@@ -5,7 +5,6 @@ import Slide from "../components/Slide.astro";
 <Slide presenter={Astro.props.presenter} title="3 key takeaways." section="16 / Summary">
 	<div class="cards takeaway-cards">
 		<div class="card takeaway-card takeaway-card--1">
-			<span class="watermark" aria-hidden="true">01</span>
 			<div class="takeaway-top">
 				<span class="number">01</span>
 				<span class="takeaway-icon" aria-hidden="true">
@@ -21,7 +20,6 @@ import Slide from "../components/Slide.astro";
 			<p>Terraform, CI checks, and automated tests make deployments repeatable—and catch drift before it reaches prod.</p>
 		</div>
 		<div class="card takeaway-card takeaway-card--2">
-			<span class="watermark" aria-hidden="true">02</span>
 			<div class="takeaway-top">
 				<span class="number">02</span>
 				<span class="takeaway-icon" aria-hidden="true">
@@ -35,7 +33,6 @@ import Slide from "../components/Slide.astro";
 			<p>OIDC federated identity, least-privilege roles, and gated environments remove stored secrets and manual mistakes.</p>
 		</div>
 		<div class="card takeaway-card takeaway-card--3">
-			<span class="watermark" aria-hidden="true">03</span>
 			<div class="takeaway-top">
 				<span class="number">03</span>
 				<span class="takeaway-icon" aria-hidden="true">
@@ -110,18 +107,6 @@ import Slide from "../components/Slide.astro";
 	.takeaway-icon svg {
 		width: 0.95em;
 		height: 0.95em;
-	}
-	.watermark {
-		position: absolute;
-		right: 0.25em;
-		bottom: -0.25em;
-		font-family: var(--font-display);
-		font-size: 4.5em;
-		font-weight: 600;
-		line-height: 1;
-		color: #2835830d;
-		pointer-events: none;
-		user-select: none;
 	}
 	.takeaway-callout {
 		animation: takeawayRise 400ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
