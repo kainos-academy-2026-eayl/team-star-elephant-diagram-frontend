@@ -1,16 +1,94 @@
 ---
 import Slide from "../components/Slide.astro";
+import alertEmailScreenshot from "../assets/email-alert-screenshot.png";
+import cpuUsageScreenshot from "../assets/email-alert-cpu-usage.png";
+import karenPhoto from "../assets/email-alert-karen.jpeg";
 ---
 
 <Slide presenter={Astro.props.presenter} title="Email alerts." section="12 / Observability">
-	<div class="cards">
+	<div class="cards alert-cards">
 		<div class="card"><h2>Server errors</h2><p>Any 5xx response from the frontend or backend in a 5-minute window.</p></div>
 		<div class="card"><h2>High CPU</h2><p>Sustained CPU usage above the configured threshold.</p></div>
 		<div class="card"><h2>Availability</h2><p>Frontend <code>/health</code> check fails from 2+ locations.</p></div>
 	</div>
-	<p class="callout">All rules notify an Azure Monitor action group that emails the team. [Placeholder: screenshot of a delivered alert email]</p>
+	<div class="alert-gallery">
+		<a class="alert-media alert-media--screenshot" href={alertEmailScreenshot.src} target="_blank" rel="noopener" title="Open full-size alert email screenshot in a new tab">
+			<img src={alertEmailScreenshot.src} width={alertEmailScreenshot.width} height={alertEmailScreenshot.height} alt="Delivered Azure Monitor Sev2 alert email for alert-sed-frontend-5xx-dev." />
+		</a>
+		<a class="alert-media alert-media--screenshot" href={cpuUsageScreenshot.src} target="_blank" rel="noopener" title="Open full-size CPU usage screenshot in a new tab">
+			<img src={cpuUsageScreenshot.src} width={cpuUsageScreenshot.width} height={cpuUsageScreenshot.height} alt="Azure Monitor CPU usage chart for sed-backend-dev-2764 and sed-frontend-dev-2764." />
+		</a>
+		<a class="alert-media alert-media--photo" href={karenPhoto.src} target="_blank" rel="noopener" title="Open full-size photo in a new tab">
+			<img src={karenPhoto.src} width={karenPhoto.width} height={karenPhoto.height} alt="Karen holding a laptop showing the delivered Azure Monitor alert email." />
+		</a>
+	</div>
+	<p class="callout alert-callout">All rules notify an Azure Monitor action group that emails the team.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: TBC.</p>
 		<p>Evidence: backend/my-infrastructure/alerts.tf. Confirm thresholds and that an email was actually delivered before presenting; do not show real email addresses.</p>
 	</Fragment>
 </Slide>
+
+<style>
+	.alert-cards {
+		gap: 0.9cqi;
+		margin: 0.4cqi 0 0.9cqi;
+	}
+	.alert-cards .card {
+		padding: 0.9cqi 1.1cqi;
+	}
+	.alert-cards h2 {
+		font-size: 1.65cqi;
+		margin-bottom: 0.35cqi;
+	}
+	.alert-cards p {
+		font-size: 1.35cqi;
+		line-height: 1.32;
+	}
+	.alert-gallery {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr) minmax(0, 0.38fr);
+		gap: 1cqi;
+		align-items: center;
+		margin: 0.8cqi 0;
+	}
+	.alert-media {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #fff;
+		border: 1px solid #dfe3da;
+		border-radius: 0.6cqi;
+		overflow: hidden;
+		box-shadow: 0 6px 18px -10px #28358333;
+		cursor: zoom-in;
+	}
+	.alert-media img {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-height: 20cqi;
+		object-fit: contain;
+	}
+	.alert-media--photo img {
+		max-height: 15cqi;
+		object-fit: contain;
+	}
+	.alert-callout {
+		font-size: 1.25cqi;
+		padding: 0.7cqi 1.1cqi;
+		margin: 0.7cqi 0 0;
+	}
+	@media (max-width: 800px) {
+		.alert-gallery {
+			grid-template-columns: 1fr;
+		}
+		.alert-media img,
+		.alert-media--photo img {
+			max-height: none;
+		}
+		.alert-media--photo {
+			max-width: 12rem;
+		}
+	}
+</style>
