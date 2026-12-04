@@ -6,35 +6,35 @@ import teamPhoto from "../assets/team-photo.jpeg";
 const { presenter } = Astro.props;
 const ribbons = Array.from({ length: 28 }, (_, index) => {
 	const offset = index * 6;
-	return `M ${650 + offset} 790 C ${550 + offset} ${420 + offset}, ${1040 - offset} ${670 - offset}, ${1010 + offset} ${180 - offset} S ${1180 + offset} ${60 + offset}, ${1440 + offset} 580`;
+	return `M ${650 + offset} 790 C ${565 + offset} ${435 + offset}, ${1020 - offset} ${650 - offset}, ${1018 + offset} ${192 - offset} S ${1172 + offset} ${75 + offset}, ${1440 + offset} 580`;
 });
 ---
 
 <section class="slide thank-you-slide" aria-label="Thank you">
-	<svg class="thank-you-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-		<g class="wave-group">
-			{ribbons.map((path, index) => (
+	<svg class="thank-you-art" data-wave="hero" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+		{ribbons.map((path, index) => (
+			<path
+				data-strand={index}
+				class="ribbon-base"
+				d={path}
+				fill="none"
+				stroke="white"
+				stroke-width={index % 7 === 0 ? 1.6 : 0.85}
+				opacity={index % 7 === 0 ? 0.25 : 0.13}
+			/>
+		))}
+		{ribbons.map((path, index) =>
+			index % 3 === 0 ? (
 				<path
-					class="ribbon-base"
+					data-strand={index}
+					class={index % 6 === 0 ? "ribbon-glow ribbon-glow--strong" : "ribbon-glow ribbon-glow--soft"}
+					style={`animation-duration: ${3.6 + (index % 4) * 0.7}s; animation-delay: -${(index * 0.55).toFixed(2)}s;`}
 					d={path}
 					fill="none"
-					stroke="white"
-					stroke-width={index % 7 === 0 ? 1.6 : 0.85}
-					opacity={index % 7 === 0 ? 0.25 : 0.13}
+					stroke-linecap="round"
 				/>
-			))}
-			{ribbons.map((path, index) =>
-				index % 3 === 0 ? (
-					<path
-						class={index % 6 === 0 ? "ribbon-glow ribbon-glow--strong" : "ribbon-glow ribbon-glow--soft"}
-						style={`animation-duration: ${3.6 + (index % 4) * 0.7}s; animation-delay: -${(index * 0.55).toFixed(2)}s;`}
-						d={path}
-						fill="none"
-						stroke-linecap="round"
-					/>
-				) : null,
-			)}
-		</g>
+			) : null,
+		)}
 	</svg>
 	<header class="thank-you-brand"><img class="thank-you-logo" src={kainosLogo.src} width={kainosLogo.width} height={kainosLogo.height} alt="Kainos" /><span class="thank-you-brand-divider" aria-hidden="true"></span><span class="thank-you-academy">Technologist<br />Academy</span></header>
 	<div class="thank-you-center">
@@ -175,11 +175,6 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 	.thank-you-slide :global(.presenter-tag) {
 		color: #ffffffb8;
 	}
-	.wave-group {
-		transform-box: fill-box;
-		transform-origin: center;
-		animation: waveSway 6.5s ease-in-out infinite alternate;
-	}
 	.ribbon-glow {
 		stroke-dasharray: 290 1050;
 		animation: ribbonFlow 4.5s linear infinite;
@@ -195,17 +190,6 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		stroke-width: 1.6;
 		opacity: 0.36;
 		filter: drop-shadow(0 0 4px #ffffff4d);
-	}
-	@keyframes waveSway {
-		0% {
-			transform: translate(-18px, 14px) rotate(-1.8deg) scale(1.02);
-		}
-		50% {
-			transform: translate(12px, -16px) rotate(1.2deg) scale(1.05);
-		}
-		100% {
-			transform: translate(26px, 10px) rotate(2.2deg) scale(1.03);
-		}
 	}
 	@keyframes ribbonFlow {
 		from {
@@ -230,7 +214,6 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		.thank-you-center,
 		.thank-you-sub,
 		.thank-you-footer,
-		.wave-group,
 		.ribbon-glow {
 			animation: none;
 		}

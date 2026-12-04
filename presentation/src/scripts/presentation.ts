@@ -1,4 +1,4 @@
-export {};
+import { initInteractiveWaves } from "./waves";
 
 const slides = Array.from(document.querySelectorAll<HTMLElement>(".slide"));
 const previous = document.querySelector<HTMLButtonElement>("#previous");
@@ -142,6 +142,7 @@ async function fullscreen(): Promise<void> {
 
 document.body.classList.add("enhanced");
 document.body.classList.toggle("presenter", presenter);
+initInteractiveWaves();
 if (presenterPanel) presenterPanel.hidden = !presenter;
 if (presenterLink) presenterLink.hidden = presenter;
 if (audienceLink) audienceLink.hidden = !presenter;
