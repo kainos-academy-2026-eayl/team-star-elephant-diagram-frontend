@@ -3,7 +3,7 @@ import logging from "../assets/logging.svg?url";
 import Slide from "../components/Slide.astro";
 ---
 
-<Slide title="Observability overview." section="10 / Observability">
+<Slide presenter={Astro.props.presenter} title="Observability overview." section="10 / Observability">
 	<img class="technical-visual" src={logging} width="1000" height="126" alt="Configured logging path: Container Apps environment logs are collected in a central Log Analytics workspace and retained for 30 days." />
 	<div class="columns">
 		<div class="card">

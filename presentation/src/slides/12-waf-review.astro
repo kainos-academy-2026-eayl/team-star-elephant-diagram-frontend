@@ -1,22 +1,86 @@
 ---
 import waf from "../assets/sed-waf-performance.png";
-import Slide from "../components/Slide.astro";
+import Presenter from "../components/Presenter.astro";
+
+const { presenter } = Astro.props;
 ---
 
-<Slide title="Well-Architected Framework review." section="13 / WAF review">
-	<img class="waf-image" src={waf.src} width={waf.width} height={waf.height} alt="Azure Well-Architected Framework performance efficiency assessment results for the project." />
-	<Fragment slot="notes">
+<section class="slide waf-slide" aria-label="Well-Architected Framework review.">
+	<a class="waf-link" href={waf.src} target="_blank" rel="noopener" title="Open full-size image in a new tab">
+		<img class="waf-image" src={waf.src} width={waf.width} height={waf.height} alt="Azure Well-Architected Framework review of the SED infrastructure: overall score 53 out of 100, pillar scores, live environment controls matrix and top-priority remediations." />
+	</a>
+	<header class="waf-header">
+		<p class="eyebrow">13 / WAF review</p>
+		<h1>Well-Architected Framework review.</h1>
+		<p class="waf-score"><strong>53</strong>/100</p>
+		<p class="muted">Target 80+. Strongest: Cost Optimisation (76). Weakest: Reliability (32).</p>
+		<p class="waf-hint">Click the image to open it full size.</p>
+	</header>
+	<Presenter name={presenter} />
+	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
 		<p>Suggested time: 60-90 seconds. Presenter: TBC.</p>
 		<p>Overall score 53/100 ("needs hardening", target 80+). Strongest pillar: Cost Optimisation (76). Weakest: Reliability (32) and Performance Efficiency (44).</p>
 		<p>Top remediations: migrate the Postgres sidecar to Flexible Server; apply monitoring and alerts Terraform to prod; enable prod scaling, health probes and zone redundancy; harden network, storage and audit logging.</p>
-	</Fragment>
-</Slide>
+		<p>Click the image to open it full size in a new tab if the audience needs more detail.</p>
+	</aside>
+</section>
 
 <style>
+	.waf-slide {
+		padding: 1.5cqi;
+	}
+	.waf-slide:not([hidden]) {
+		display: grid;
+		grid-template-columns: 76cqi minmax(0, 1fr);
+		gap: 1.2em;
+	}
+	.waf-link {
+		display: block;
+		min-height: 0;
+		cursor: zoom-in;
+	}
 	.waf-image {
 		display: block;
 		width: 100%;
-		max-height: 17.5em;
+		height: 100%;
 		object-fit: contain;
+		object-position: left center;
+	}
+	.waf-header {
+		padding-top: 1em;
+	}
+	.waf-header h1 {
+		font-size: 1.5em;
+		line-height: 1.05;
+		margin-bottom: 0.8em;
+	}
+	.waf-score {
+		margin: 0;
+		color: var(--muted);
+	}
+	.waf-score strong {
+		font-family: var(--font-display);
+		font-size: 2.4em;
+		color: var(--navy);
+	}
+	.waf-header .muted,
+	.waf-hint {
+		font-size: 0.6em;
+	}
+	.waf-hint {
+		color: var(--lime-dark);
+		font-weight: 700;
+	}
+	@media (max-width: 800px) {
+		.waf-slide:not([hidden]) {
+			grid-template-columns: 1fr;
+		}
+		.waf-header {
+			order: -1;
+			padding-top: 0;
+		}
+		.waf-image {
+			height: auto;
+		}
 	}
 </style>

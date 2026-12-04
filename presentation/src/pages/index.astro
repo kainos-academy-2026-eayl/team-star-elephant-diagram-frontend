@@ -23,7 +23,7 @@ import "../styles/deck.css";
 		</header>
 		<div class="workspace">
 			<main id="deck" tabindex="-1" aria-label="Presentation">
-				{slides.map(({ component: Component }) => <Component />)}
+				{slides.map(({ component: Component, presenter }) => <Component presenter={presenter} />)}
 			</main>
 			<aside id="presenter-panel" aria-label="Presenter tools" hidden>
 				<p class="eyebrow">Presenter only</p>

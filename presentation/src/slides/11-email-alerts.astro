@@ -2,7 +2,7 @@
 import Slide from "../components/Slide.astro";
 ---
 
-<Slide title="Email alerts." section="12 / Observability">
+<Slide presenter={Astro.props.presenter} title="Email alerts." section="12 / Observability">
 	<div class="cards">
 		<div class="card"><h2>Server errors</h2><p>Any 5xx response from the frontend or backend in a 5-minute window.</p></div>
 		<div class="card"><h2>High CPU</h2><p>Sustained CPU usage above the configured threshold.</p></div>

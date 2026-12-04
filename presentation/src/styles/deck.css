@@ -561,12 +561,24 @@ progress::-moz-progress-bar {
 		visibility: visible;
 	}
 }
-.demo-slide:not([hidden]) {
-	display: flex;
-	align-items: flex-end;
-	justify-content: flex-end;
-}
 .demo-slide .eyebrow {
 	margin: 0;
 	opacity: 0.5;
+}
+.slide {
+	position: relative;
+}
+.presenter-tag {
+	position: absolute;
+	right: 1.6em;
+	bottom: 1em;
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.5em;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.cover-slide .presenter-tag {
+	color: #ffffffb3;
 }

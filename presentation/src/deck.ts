@@ -16,23 +16,52 @@ import AiAssistance from "./slides/14-ai-assistance.astro";
 import KeyTakeaways from "./slides/15-key-takeaways.astro";
 
 export const slides = [
-	{ title: "Introduction", component: Cover },
-	{ title: "Demo: Site overview (running on prod)", component: SiteOverviewDemo },
-	{ title: "What's the goal?", component: Goal },
+	{ title: "Introduction", component: Cover, presenter: "Rose" },
+	{
+		title: "Demo: Site overview (running on prod)",
+		component: SiteOverviewDemo,
+		presenter: "Dáire",
+	},
+	{ title: "What's the goal?", component: Goal, presenter: "Adam" },
 	{
 		title: "How the Site, GitHub, GitHub Actions & Azure Work Together",
 		component: SiteToCloud,
+		presenter: "Dáire",
 	},
-	{ title: "Infrastructure as code", component: InfrastructureAsCode },
-	{ title: "High-Level Design", component: Architecture },
-	{ title: "A traceable path to deployment", component: Pipeline },
-	{ title: "Identity instead of stored passwords", component: Identity },
-	{ title: "Demo: Pipeline video", component: PipelineDemo },
-	{ title: "Observability overview", component: Observability },
-	{ title: "Workbooks", component: Workbooks },
-	{ title: "Email alerts", component: EmailAlerts },
-	{ title: "Well-Architected Framework review", component: WafReview },
-	{ title: "What we learned & would change", component: Reflections },
-	{ title: "How AI assisted us", component: AiAssistance },
-	{ title: "3 key takeaways", component: KeyTakeaways },
+	{
+		title: "Infrastructure as code",
+		component: InfrastructureAsCode,
+		presenter: "Rose",
+	},
+	{ title: "High-Level Design", component: Architecture, presenter: "Karen" },
+	{
+		title: "A traceable path to deployment",
+		component: Pipeline,
+		presenter: "Rose & Adam",
+	},
+	{
+		title: "Identity instead of stored passwords",
+		component: Identity,
+		presenter: "Rose",
+	},
+	{ title: "Demo: Pipeline video", component: PipelineDemo, presenter: "Adam" },
+	{
+		title: "Observability overview",
+		component: Observability,
+		presenter: "Karen",
+	},
+	{ title: "Workbooks", component: Workbooks, presenter: "Karen" },
+	{ title: "Email alerts", component: EmailAlerts, presenter: "Karen" },
+	{
+		title: "Well-Architected Framework review",
+		component: WafReview,
+		presenter: "Adam",
+	},
+	{
+		title: "What we learned & would change",
+		component: Reflections,
+		presenter: "Karen",
+	},
+	{ title: "How AI assisted us", component: AiAssistance, presenter: "Dáire" },
+	{ title: "3 key takeaways", component: KeyTakeaways, presenter: "Dáire" },
 ];

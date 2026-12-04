@@ -1,11 +1,14 @@
 ---
 import definition from "../assets/architecture.mmd?raw";
 import MermaidSlide from "../components/MermaidSlide.astro";
+
+const { presenter } = Astro.props;
 ---
 
 <MermaidSlide
 	id="architecture-diagram"
 	definition={definition}
+	presenter={presenter}
 	label="High-Level Design"
 	heading="High-Level Design"
 	description="Development and production environments, each showing Container Apps, a backend and PostgreSQL database, a frontend, Terraform state, Log Analytics, a workbook, Key Vault and container images."

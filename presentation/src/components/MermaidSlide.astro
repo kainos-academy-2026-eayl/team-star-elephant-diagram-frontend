@@ -1,13 +1,16 @@
 ---
+import Presenter from "./Presenter.astro";
+
 interface Props {
 	id: string;
 	definition: string;
 	label: string;
 	description?: string;
 	heading?: string;
+	presenter?: string;
 }
 
-const { id, definition, label, description = label, heading } = Astro.props;
+const { id, definition, label, description = label, heading, presenter } = Astro.props;
 ---
 
 <section class:list={["slide", "diagram-slide", { "with-heading": Boolean(heading) }]} aria-label={label}>
@@ -15,6 +18,7 @@ const { id, definition, label, description = label, heading } = Astro.props;
 	<div id={id} class="mermaid-diagram" data-definition={definition} role="img" aria-label={description} aria-busy="true">
 		Rendering diagram...
 	</div>
+	<Presenter name={presenter} />
 </section>
 
 <script>

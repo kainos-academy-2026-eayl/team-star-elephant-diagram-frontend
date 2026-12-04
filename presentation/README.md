@@ -25,7 +25,8 @@ Build output is in `dist/`; do not commit generated output or `node_modules/`.
 - Edit one file per slide in [src/slides](src/slides).
 - The opening [checkpoint cover](src/slides/00-cover.astro) contains the team
   names, presentation date, blue-to-green gradient and original SVG line artwork.
-- Change the order in [src/deck.ts](src/deck.ts).
+- Change the order in [src/deck.ts](src/deck.ts). Each entry's `presenter`
+  sets the "Presented by" label shown in the bottom-right of that slide.
 - The high-level design slide contains its title and the supplied
   [Mermaid diagram](src/assets/architecture.mmd). Edit that source to change it.
   Mermaid renders locally in the browser; no external rendering service is used.
