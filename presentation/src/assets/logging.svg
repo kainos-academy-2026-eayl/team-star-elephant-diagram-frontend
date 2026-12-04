@@ -2,33 +2,33 @@
   <title>Container Apps environment logs are collected in Log Analytics and retained for 30 days</title>
   <rect x="1" y="1" width="998" height="124" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
   <g stroke="#283583" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="28" y="27" width="224" height="72" rx="12" fill="#FFF"/>
-    <rect x="388" y="27" width="224" height="72" rx="12" fill="#FFF"/>
-    <rect x="748" y="27" width="224" height="72" rx="12" fill="#FFF"/>
-    <path d="M271 63H369M360 56L369 63L360 70M631 63H729M720 56L729 63L720 70"/>
-    <rect x="44" y="45" width="17" height="17" rx="3"/>
-    <rect x="66" y="45" width="17" height="17" rx="3"/>
-    <rect x="44" y="67" width="17" height="17" rx="3"/>
-    <rect x="66" y="67" width="17" height="17" rx="3"/>
-    <path d="M411 46H435M411 57H435M411 68H428M411 79H432"/>
-    <path d="M444 48V80H451" stroke="#3C6428" stroke-width="3"/>
-    <circle cx="785" cy="63" r="19"/>
-    <path d="M785 51V63L794 68" stroke="#3C6428" stroke-width="3"/>
+    <rect x="24" y="27" width="256" height="72" rx="12" fill="#FFF"/>
+    <rect x="372" y="27" width="256" height="72" rx="12" fill="#FFF"/>
+    <rect x="720" y="27" width="256" height="72" rx="12" fill="#FFF"/>
+    <path d="M296 63H356M347 56L356 63L347 70M644 63H704M695 56L704 63L695 70"/>
+    <rect x="40" y="45" width="17" height="17" rx="3"/>
+    <rect x="62" y="45" width="17" height="17" rx="3"/>
+    <rect x="40" y="67" width="17" height="17" rx="3"/>
+    <rect x="62" y="67" width="17" height="17" rx="3"/>
+    <path d="M392 46H416M392 57H416M392 68H409M392 79H413"/>
+    <path d="M425 48V80H432" stroke="#3C6428" stroke-width="3"/>
+    <circle cx="762" cy="63" r="19"/>
+    <path d="M762 51V63L771 68" stroke="#3C6428" stroke-width="3"/>
   </g>
   <g fill="#283583" font-family="Arial, Helvetica, sans-serif">
     <g font-size="21" font-weight="700">
-      <text x="99" y="60">Container Apps</text>
-      <text x="468" y="60">Log Analytics</text>
-      <text x="820" y="60">30 days</text>
+      <text x="94" y="60">Container Apps</text>
+      <text x="448" y="60">Log Analytics</text>
+      <text x="798" y="60">30 days</text>
     </g>
     <g font-size="16">
-      <text x="99" y="82">Environment logs</text>
-      <text x="468" y="82">Central workspace</text>
-      <text x="820" y="82">Log retention</text>
+      <text x="94" y="82">Environment logs</text>
+      <text x="448" y="82">Central workspace</text>
+      <text x="798" y="82">Log retention</text>
     </g>
     <g font-size="14" text-anchor="middle">
-      <text x="320" y="47">Collect</text>
-      <text x="680" y="47">Retain</text>
+      <text x="326" y="47">Collect</text>
+      <text x="674" y="47">Retain</text>
     </g>
   </g>
 </svg>

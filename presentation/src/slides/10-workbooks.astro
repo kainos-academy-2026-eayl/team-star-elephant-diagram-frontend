@@ -28,7 +28,7 @@ import Slide from "../components/Slide.astro";
 			</ul>
 		</div>
 	</div>
-	<p class="callout workbook-callout">Provisioned via <code>azurerm_application_insights_workbook</code> so dev and prod share the exact same operational dashboard with zero manual portal setup.</p>
+	<p class="callout workbook-callout">Provisioned via <code>azurerm_application_insights_workbook</code> as <code>sed-observability-dev</code> and <code>sed-observability-prod</code> — identical operational dashboards with zero manual portal setup.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: Karen.</p>
 		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. Walk through the top filter pills (TimeRange, Frontend + Backend Container Apps, Log Analytics workspace), then explain how the 5 metric panels spot issues at a glance and the 3 KQL tables let us drill straight into root cause (application errors, system revision logs, and /health availability results).</p>
