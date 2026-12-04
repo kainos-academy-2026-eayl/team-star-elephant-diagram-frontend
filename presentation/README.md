@@ -104,7 +104,8 @@ configuration, not proof that resources are deployed or GitHub approvals are
 enabled. In particular:
 
 - PostgreSQL is an ephemeral sidecar; no persistent volume is configured.
-- Dev uses repository image-tag variables, not automatically the just-built SHA.
+- Dev deploys the just-built backend image and the newest frontend image in ACR
+  (or the `FRONTEND_IMAGE_TAG` override); frontend pushes do not deploy by themselves.
 - Frontend image publication does not wait for the separate CI workflow.
 - Production apply is manual and references the `prod` environment; verify
   required reviewers separately.
