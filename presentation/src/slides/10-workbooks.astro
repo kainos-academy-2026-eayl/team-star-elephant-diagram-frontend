@@ -1,0 +1,21 @@
+---
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Workbooks." section="11 / Observability">
+	<p class="lead">[Placeholder] One Terraform-managed Azure Monitor workbook per environment, built from Log Analytics data.</p>
+	<div class="columns">
+		<div class="card">
+			<h2>Health at a glance</h2>
+			<ul><li>Request traffic and 4xx errors</li><li>CPU usage and replicas</li><li>Container restarts</li><li>Availability test results</li></ul>
+		</div>
+		<div class="card">
+			<h2>Diagnosis</h2>
+			<ul><li>Recent application errors</li><li>Recent system logs</li><li>[Placeholder: screenshot of the workbook]</li></ul>
+		</div>
+	</div>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: TBC.</p>
+		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. Replace the placeholder with a sanitised screenshot and explain which question each panel answers.</p>
+	</Fragment>
+</Slide>

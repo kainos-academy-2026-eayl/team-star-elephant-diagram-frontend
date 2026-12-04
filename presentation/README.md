@@ -33,7 +33,7 @@ Build output is in `dist/`; do not commit generated output or `node_modules/`.
   visible connection between environments.
   On small screens the diagram can be scrolled horizontally to retain readable
   labels.
-- Immediately after High-Level Design, the
+- The
   [landscape site-to-cloud diagram](src/assets/site-to-cloud.svg) shows the supplied
   GitHub, CI/CD and Azure flow in a fixed 16:9 layout. Edit this SVG to change the
   displayed diagram; the [original Mermaid](src/assets/site-to-cloud.mmd) is kept
@@ -76,7 +76,7 @@ approach without depending on the course monorepo.
   an elapsed timer. The audience and presenter windows synchronise in either
   direction using BroadcastChannel. Both must use the same origin and browser
   profile. Put the **audience** window, not the notes window, on the projector.
-- Printing includes all twelve slides and revealed content, but not notes.
+- Printing includes all sixteen slides and revealed content, but not notes.
 - On small screens the layout stacks for readable content.
 
 ## Complete before presenting
@@ -85,10 +85,14 @@ Preparation guidance remains in the speaker notes rather than visible reminder
 boxes. Complete the following with verified team details:
 
 1. Confirm the cover's team names and date; assign speakers in every notes block.
-2. Actual alert rules, thresholds and delivered notifications (slide 9).
-3. Actual incident timeline, response and lessons (slide 10).
-4. Rehearsed demo URL, workflow run and monitoring view (slide 11 notes/bookmarks).
-5. Real challenges and learning (slide 12).
+2. Replace `[Placeholder]` content on the goal, workbooks, email alerts,
+   reflections, AI and key takeaways slides (3, 11, 12, 14, 15, 16).
+3. Prepare the demos for the blank slides: the production site (slide 2) and
+   the pipeline video (slide 9). Demo slides use
+   [DemoSlide.astro](src/components/DemoSlide.astro) and are intentionally empty.
+4. The WAF review (slide 13) shows
+   [sed-waf-performance.png](src/assets/sed-waf-performance.png); replace the
+   file to update it.
 
 The technical slides were based on the sibling backend's
 `my-infrastructure/main.tf`, `providers.tf`, `variables.tf`, dev/prod tfvars and
@@ -101,7 +105,8 @@ enabled. In particular:
 - Frontend image publication does not wait for the separate CI workflow.
 - Production apply is manual and references the `prod` environment; verify
   required reviewers separately.
-- The reviewed Terraform connects logs but does not define alert rules.
+- Alert rules, the action group and the workbook are defined in Terraform;
+  verify they are applied in each environment before presenting.
 
 Rehearse for 10-15 minutes plus five minutes of questions. Check text size,
 keyboard navigation, handovers, sanitised backup screenshots and the demo.

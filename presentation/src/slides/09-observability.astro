@@ -1,0 +1,22 @@
+---
+import logging from "../assets/logging.svg?url";
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Observability overview." section="10 / Observability">
+	<img class="technical-visual" src={logging} width="1000" height="126" alt="Configured logging path: Container Apps environment logs are collected in a central Log Analytics workspace and retained for 30 days." />
+	<div class="columns">
+		<div class="card">
+			<h2>Collect</h2>
+			<ul><li>Container Apps environment logs</li><li>Central Log Analytics workspace, 30-day retention</li><li>Application Insights with a <code>/health</code> availability test</li></ul>
+		</div>
+		<div class="card">
+			<h2>Act</h2>
+			<ul><li>Workbook for health and diagnosis</li><li>Metric and availability alert rules</li><li>Email notification via an action group</li></ul>
+		</div>
+	</div>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: observability owner.</p>
+		<p>Evidence: backend/my-infrastructure/main.tf and alerts.tf. This is the overview; the next two slides cover the workbook and email alerts in detail.</p>
+	</Fragment>
+</Slide>

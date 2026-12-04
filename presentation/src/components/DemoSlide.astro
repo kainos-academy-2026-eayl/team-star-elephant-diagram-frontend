@@ -1,0 +1,14 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="slide demo-slide" aria-label={title}>
+	<p class="eyebrow">Demo</p>
+	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
+		<slot name="notes" />
+	</aside>
+</section>

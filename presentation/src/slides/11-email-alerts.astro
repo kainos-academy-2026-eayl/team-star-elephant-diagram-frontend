@@ -1,0 +1,16 @@
+---
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Email alerts." section="12 / Observability">
+	<div class="cards">
+		<div class="card"><h2>Server errors</h2><p>Any 5xx response from the frontend or backend in a 5-minute window.</p></div>
+		<div class="card"><h2>High CPU</h2><p>Sustained CPU usage above the configured threshold.</p></div>
+		<div class="card"><h2>Availability</h2><p>Frontend <code>/health</code> check fails from 2+ locations.</p></div>
+	</div>
+	<p class="callout">All rules notify an Azure Monitor action group that emails the team. [Placeholder: screenshot of a delivered alert email]</p>
+	<Fragment slot="notes">
+		<p>Suggested time: 60 seconds. Presenter: TBC.</p>
+		<p>Evidence: backend/my-infrastructure/alerts.tf. Confirm thresholds and that an email was actually delivered before presenting; do not show real email addresses.</p>
+	</Fragment>
+</Slide>

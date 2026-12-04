@@ -1,0 +1,32 @@
+---
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Infrastructure as code." section="05 / Terraform">
+	<div class="columns">
+		<div class="card">
+			<h2>Terraform manages</h2>
+			<ul>
+				<li>Resource group, Container Registry and managed identity</li>
+				<li>Key Vault and secret references</li>
+				<li>Container Apps environment and both apps</li>
+				<li>Log Analytics, workbook and alerts</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h2>State</h2>
+			<ul>
+				<li>Remote state in Azure Blob, Entra ID auth and locking</li>
+				<li>Same code; <code>dev.tfvars</code> / <code>prod.tfvars</code></li>
+				<li>Separate keys: <code>backend-dev.tfstate</code> / <code>backend-prod.tfstate</code></li>
+				<li>Plan before apply; prod applies a saved plan</li>
+			</ul>
+		</div>
+	</div>
+	<p class="callout">Boundaries: images must exist before deployment, secret references are not secret values, and database durability is still a gap.</p>
+	<Fragment slot="notes">
+		<p>Suggested time: 75 seconds. Presenter: infrastructure owner.</p>
+		<p>Evidence: backend/my-infrastructure/main.tf, providers.tf, variables.tf, dev.tfvars, prod.tfvars and backend.yml. Explain desired state and plan-before-apply. Separate state keys do not automatically mean separate subscriptions or full access isolation.</p>
+		<p>Do not claim Terraform creates the referenced application secret values. Show only a short, sanitised plan, never complete state.</p>
+	</Fragment>
+</Slide>

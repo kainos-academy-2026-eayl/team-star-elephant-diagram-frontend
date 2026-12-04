@@ -1,0 +1,22 @@
+---
+import waf from "../assets/sed-waf-performance.png";
+import Slide from "../components/Slide.astro";
+---
+
+<Slide title="Well-Architected Framework review." section="13 / WAF review">
+	<img class="waf-image" src={waf.src} width={waf.width} height={waf.height} alt="Azure Well-Architected Framework performance efficiency assessment results for the project." />
+	<Fragment slot="notes">
+		<p>Suggested time: 60-90 seconds. Presenter: TBC.</p>
+		<p>Overall score 53/100 ("needs hardening", target 80+). Strongest pillar: Cost Optimisation (76). Weakest: Reliability (32) and Performance Efficiency (44).</p>
+		<p>Top remediations: migrate the Postgres sidecar to Flexible Server; apply monitoring and alerts Terraform to prod; enable prod scaling, health probes and zone redundancy; harden network, storage and audit logging.</p>
+	</Fragment>
+</Slide>
+
+<style>
+	.waf-image {
+		display: block;
+		width: 100%;
+		max-height: 17.5em;
+		object-fit: contain;
+	}
+</style>

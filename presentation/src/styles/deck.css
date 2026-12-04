@@ -561,3 +561,12 @@ progress::-moz-progress-bar {
 		visibility: visible;
 	}
 }
+.demo-slide:not([hidden]) {
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+}
+.demo-slide .eyebrow {
+	margin: 0;
+	opacity: 0.5;
+}
