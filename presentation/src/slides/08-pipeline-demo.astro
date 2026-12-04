@@ -1,15 +1,20 @@
 ---
 import DemoSlide from "../components/DemoSlide.astro";
+import VideoFrame from "../components/VideoFrame.astro";
 
 const videoSrc = `${import.meta.env.BASE_URL}pipeline-demo.mp4`;
 const posterSrc = `${import.meta.env.BASE_URL}pipeline-demo-poster.jpg`;
 ---
 
 <DemoSlide presenter={Astro.props.presenter} title="Pipeline demo video">
-	<video src={videoSrc} poster={posterSrc} controls playsinline preload="metadata" aria-label="Pipeline demo recording">
-		Your browser does not support HTML5 video.
-		<a href={videoSrc}>Download the pipeline recording.</a>
-	</video>
+	<VideoFrame
+		src={videoSrc}
+		poster={posterSrc}
+		label="team-star-elephant-diagram-backend · GitHub Actions"
+		title="Pipeline demo recording"
+		width={1920}
+		height={1080}
+	/>
 	<Fragment slot="notes">
 		<p>Suggested time: 1-2 minutes. Presenter: pipeline owner.</p>
 		<p>Play the recorded pipeline run. Trace the commit, image tag, Terraform plan and apply. Avoid showing secrets, subscription IDs or Terraform state.</p>

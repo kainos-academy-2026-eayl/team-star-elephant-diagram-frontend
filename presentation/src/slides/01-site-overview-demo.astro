@@ -1,5 +1,6 @@
 ---
 import Presenter from "../components/Presenter.astro";
+import VideoFrame from "../components/VideoFrame.astro";
 
 const { presenter } = Astro.props;
 const videoSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview.mp4`;
@@ -16,18 +17,14 @@ const posterSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview-poster.jpg`;
 			<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>Production &middot; Azure Container Apps</span>
 		</div>
 	</header>
-	<div class="site-overview-stage">
-		<video
-			class="site-overview-video"
-			src={videoSrc}
-			poster={posterSrc}
-			controls
-			playsinline
-			preload="metadata"
-		>
-			Your browser does not support HTML5 video.
-		</video>
-	</div>
+	<VideoFrame
+		src={videoSrc}
+		poster={posterSrc}
+		label="sed-frontend-prod · SEDSHED"
+		title="SEDSHED production site walkthrough"
+		width={1920}
+		height={1212}
+	/>
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
 		<p>Suggested time: 1-2 minutes. Presenter: Dáire.</p>
@@ -83,26 +80,6 @@ const posterSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview-poster.jpg`;
 		box-shadow: 0 0 0 0 #61a83f80;
 		animation: livePulse 2.2s ease-out infinite;
 	}
-	.site-overview-stage {
-		flex: 1 1 auto;
-		min-height: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-	.site-overview-video {
-		display: block;
-		height: 100%;
-		width: auto;
-		max-width: 100%;
-		aspect-ratio: 1920 / 1212;
-		object-fit: contain;
-		background: #0d1117;
-		border-radius: 0.6em;
-		border: 1px solid #d2d7e2;
-		box-shadow: 0 18px 40px -22px #28358366;
-		animation: slideRise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
 	@keyframes livePulse {
 		0% {
 			box-shadow: 0 0 0 0 #61a83f88;
@@ -125,8 +102,7 @@ const posterSrc = `${import.meta.env.BASE_URL}sedshed-prod-overview-poster.jpg`;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.live-dot,
-		.site-overview-video {
+		.live-dot {
 			animation: none;
 		}
 	}

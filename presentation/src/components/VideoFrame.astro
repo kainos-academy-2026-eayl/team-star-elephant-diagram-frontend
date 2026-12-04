@@ -1,0 +1,111 @@
+---
+interface Props {
+	src: string;
+	poster: string;
+	label: string;
+	title: string;
+	width: number;
+	height: number;
+}
+
+const { src, poster, label, title, width, height } = Astro.props;
+---
+
+<div class="video-stage">
+	<div class="video-frame" style={`--video-ratio: ${width} / ${height};`}>
+		<div class="video-chrome" aria-hidden="true">
+			<span class="video-chrome-dots"><i></i><i></i><i></i></span>
+			<span class="video-chrome-label">{label}</span>
+		</div>
+		<video src={src} poster={poster} controls playsinline preload="metadata" aria-label={title}>
+			Your browser does not support HTML5 video.
+			<a href={src}>Download the recording.</a>
+		</video>
+	</div>
+</div>
+
+<style>
+	.video-stage {
+		--chrome-height: 2.1em;
+		flex: 1 1 auto;
+		min-height: 0;
+		container-type: size;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.video-frame {
+		/* Largest frame that fits the stage while keeping the video's aspect ratio below the bar. */
+		width: min(100cqw, (100cqh - var(--chrome-height)) * var(--video-ratio));
+		display: flex;
+		flex-direction: column;
+		border-radius: 0.65em;
+		overflow: hidden;
+		border: 1px solid #d2d7e2;
+		background: #0d1117;
+		box-shadow: 0 18px 40px -22px #28358366;
+		animation: videoFrameRise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.video-chrome {
+		flex: 0 0 var(--chrome-height);
+		display: flex;
+		align-items: center;
+		gap: 0.75em;
+		padding: 0 0.8em;
+		background: linear-gradient(90deg, #1f274c 0%, #283583 100%);
+		border-bottom: 1px solid #ffffff1a;
+	}
+	.video-chrome-dots {
+		display: inline-flex;
+		gap: 0.3em;
+	}
+	.video-chrome-dots i {
+		display: block;
+		width: 0.42em;
+		height: 0.42em;
+		border-radius: 50%;
+		background: #ffffff4d;
+	}
+	.video-chrome-dots i:first-child {
+		background: #8bd16a;
+	}
+	.video-chrome-label {
+		font-size: 0.52em;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		color: #ffffffcc;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.video-frame video {
+		display: block;
+		width: 100%;
+		aspect-ratio: var(--video-ratio);
+		height: auto;
+		background: #0d1117;
+	}
+	@keyframes videoFrameRise {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce), print {
+		.video-frame {
+			animation: none;
+		}
+	}
+	@media (max-width: 800px) {
+		.video-stage {
+			container-type: normal;
+		}
+		.video-frame {
+			width: 100%;
+		}
+	}
+</style>
