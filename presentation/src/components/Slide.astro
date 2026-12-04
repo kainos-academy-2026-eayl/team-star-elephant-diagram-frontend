@@ -8,24 +8,36 @@ interface Props {
 }
 
 const { presenter, title, section } = Astro.props;
-const accentRibbons = Array.from({ length: 8 }, (_, index) => {
-	const offset = index * 10;
-	return `M ${860 + offset} -40 C ${930 + offset} ${140 + offset}, ${1140 - offset} ${110 + offset}, ${1400 + offset} ${290 + offset}`;
+const accentRibbons = Array.from({ length: 18 }, (_, index) => {
+	const offset = index * 5.5;
+	return `M ${890 + offset} -60 C ${940 + offset} ${145 + offset}, ${1180 - offset} ${85 + offset}, ${1430 + offset} ${275 + offset}`;
 });
 ---
 
 <section class="slide content-slide" aria-label={title}>
 	<svg class="slide-ribbon-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-		{accentRibbons.map((path, index) => (
-			<path
-				d={path}
-				fill="none"
-				stroke={index % 2 === 0 ? "#283583" : "#61a83f"}
-				stroke-width="1.1"
-				opacity="0.09"
-			/>
-		))}
-		<path class="slide-ribbon-pulse" d={accentRibbons[2]} fill="none" stroke="#61a83f" stroke-width="2" stroke-linecap="round" />
+		<g class="slide-wave-group">
+			{accentRibbons.map((path, index) => (
+				<path
+					d={path}
+					fill="none"
+					stroke={index % 3 === 0 ? "#2f6b57" : "#283583"}
+					stroke-width={index % 5 === 0 ? 1.3 : 0.75}
+					opacity={index % 5 === 0 ? 0.14 : 0.08}
+				/>
+			))}
+			{accentRibbons.map((path, index) =>
+				index % 4 === 0 ? (
+					<path
+						class={index % 8 === 0 ? "slide-ribbon-pulse slide-ribbon-pulse--teal" : "slide-ribbon-pulse slide-ribbon-pulse--navy"}
+						style={`animation-duration: ${5.2 + (index % 3) * 0.9}s; animation-delay: -${(index * 0.7).toFixed(1)}s;`}
+						d={path}
+						fill="none"
+						stroke-linecap="round"
+					/>
+				) : null,
+			)}
+		</g>
 	</svg>
 	<header>
 		<p class="eyebrow">{section}</p>
@@ -51,22 +63,50 @@ const accentRibbons = Array.from({ length: 8 }, (_, index) => {
 		height: 100%;
 		pointer-events: none;
 	}
+	.slide-wave-group {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: slideWaveSway 8s ease-in-out infinite alternate;
+	}
 	.slide-ribbon-pulse {
-		opacity: 0.35;
-		stroke-dasharray: 180 720;
-		animation: slideRibbonDrift 7s linear infinite;
+		stroke-dasharray: 160 660;
+		animation: slideRibbonDrift 6s linear infinite;
+	}
+	.slide-ribbon-pulse--navy {
+		stroke: #283583;
+		stroke-width: 1.7;
+		opacity: 0.28;
+	}
+	.slide-ribbon-pulse--teal {
+		stroke: #2f6b57;
+		stroke-width: 1.8;
+		opacity: 0.26;
+	}
+	@keyframes slideWaveSway {
+		0% {
+			transform: translate(-10px, 8px) rotate(-1deg) scale(1.01);
+		}
+		50% {
+			transform: translate(6px, -9px) rotate(0.7deg) scale(1.03);
+		}
+		100% {
+			transform: translate(14px, 6px) rotate(1.3deg) scale(1.02);
+		}
 	}
 	@keyframes slideRibbonDrift {
 		from {
-			stroke-dashoffset: 860;
+			stroke-dashoffset: 820;
 		}
 		to {
 			stroke-dashoffset: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce), print {
+		.slide-wave-group,
 		.slide-ribbon-pulse {
 			animation: none;
+		}
+		.slide-ribbon-pulse {
 			display: none;
 		}
 	}
