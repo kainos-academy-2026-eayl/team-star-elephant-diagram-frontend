@@ -10,6 +10,11 @@ const { presenter } = Astro.props;
 		<Fragment set:html={diagram} />
 	</div>
 	<Presenter name={presenter} />
+	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
+		<p>Suggested time: 60-90 seconds. Presenter: Dáire.</p>
+		<p>Walk left-to-right across how a code change moves from GitHub through GitHub Actions CI/CD (tests, container image builds, Terraform apply) into Azure dev and prod environments.</p>
+		<p>Hand over to Rose for the Terraform overview.</p>
+	</aside>
 </section>
 
 <style>

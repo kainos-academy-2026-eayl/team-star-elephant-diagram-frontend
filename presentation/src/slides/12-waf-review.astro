@@ -1,13 +1,14 @@
 ---
-import waf from "../assets/sed-waf-performance.png";
 import Presenter from "../components/Presenter.astro";
 
 const { presenter } = Astro.props;
+// Served from public/ so the full-size link also works as a page navigation in dev.
+const wafSrc = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}sed-waf-performance.png`;
 ---
 
 <section class="slide waf-slide" aria-label="Well-Architected Framework review.">
-	<a class="waf-link" href={waf.src} target="_blank" rel="noopener" title="Open full-size image in a new tab">
-		<img class="waf-image" src={waf.src} width={waf.width} height={waf.height} alt="Azure Well-Architected Framework review of the SED infrastructure: overall score 53 out of 100, pillar scores, live environment controls matrix and top-priority remediations." />
+	<a class="waf-link" href={wafSrc} target="_blank" rel="noopener" title="Open full-size image in a new tab">
+		<img class="waf-image" src={wafSrc} width="2880" height="2020" alt="Azure Well-Architected Framework review of the SED infrastructure: overall score 53 out of 100, pillar scores, live environment controls matrix and top-priority remediations." />
 	</a>
 	<header class="waf-header">
 		<p class="eyebrow">13 / WAF review</p>
