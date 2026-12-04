@@ -31,8 +31,6 @@ export interface Basket {
 }
 
 export class CheckoutService {
-	constructor() {}
-
 	private calculateShippingFee(subtotal: number): number {
 		return subtotal > 200 ? 30 : 20;
 	}

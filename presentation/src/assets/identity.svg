@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="130" viewBox="0 0 1000 130" fill="none">
+  <title>GitHub Actions uses OIDC verification to obtain short-lived access to Azure resources</title>
   <rect x="1" y="1" width="998" height="128" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
   <g stroke="#283583" stroke-width="2" stroke-linejoin="round">
     <rect x="26" y="26" width="237" height="77" rx="12" fill="#FFF"/>

@@ -217,11 +217,13 @@ ul {
 
 .menu-button {
 	display: flex;
-	flex: 1;
+	flex: 0 0 auto;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.9rem 1.5rem;
-	font-size: 1.15rem;
+	margin-left: auto;
+	gap: 0.6rem;
+	padding: 0.5rem 1rem;
+	font-size: 0.95rem;
 	font-weight: 600;
 	cursor: pointer;
 	user-select: none;
@@ -233,8 +235,8 @@ ul {
 }
 
 .menu-arrow {
-	width: 10px;
-	height: 10px;
+	width: 8px;
+	height: 8px;
 	border-right: 2px solid #fff;
 	border-bottom: 2px solid #fff;
 	transform: rotate(45deg);
@@ -793,20 +795,6 @@ ul {
 
 .navbar-brand--static:hover {
 	background: transparent;
-}
-
-/* Smaller menu button, pushed to the right */
-.menu-button {
-	flex: 0 0 auto;
-	margin-left: auto;
-	gap: 0.6rem;
-	padding: 0.5rem 1rem;
-	font-size: 0.95rem;
-}
-
-.menu-arrow {
-	width: 8px;
-	height: 8px;
 }
 
 .basket-layout {

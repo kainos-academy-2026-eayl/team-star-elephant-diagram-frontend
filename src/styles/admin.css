@@ -555,10 +555,6 @@ body:has(.admin-menu[open]) {
 	font-variant-numeric: tabular-nums;
 }
 
-.admin-stats > .admin-empty {
-	grid-column: 1 / -1;
-}
-
 .admin-role-badge {
 	display: inline-flex;
 	align-items: center;
@@ -754,8 +750,8 @@ body:has(.admin-menu[open]) {
 	white-space: nowrap;
 }
 
-.admin-table .admin-numeric,
-.admin-numeric {
+.admin-numeric,
+.admin-table .admin-numeric {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 }
@@ -944,6 +940,10 @@ body:has(.admin-menu[open]) {
 	padding: 1rem 0.5rem;
 	color: var(--sed-muted);
 	text-align: center;
+}
+
+.admin-stats > .admin-empty {
+	grid-column: 1 / -1;
 }
 
 .admin-table td.admin-empty {

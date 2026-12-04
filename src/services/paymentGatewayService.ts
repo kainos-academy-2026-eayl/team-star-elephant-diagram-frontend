@@ -32,8 +32,6 @@ type PaymentSubmissionResult =
 class PaymentValidationError extends Error {}
 
 export class PaymentGatewayService {
-	constructor() {}
-
 	async submit(body: unknown): Promise<PaymentSubmissionResult> {
 		try {
 			const useExisting =

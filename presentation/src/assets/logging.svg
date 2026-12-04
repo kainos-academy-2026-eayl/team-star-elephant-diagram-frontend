@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="126" viewBox="0 0 1000 126" fill="none">
+  <title>Container Apps environment logs are collected in Log Analytics and retained for 30 days</title>
   <rect x="1" y="1" width="998" height="124" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
   <g stroke="#283583" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="28" y="27" width="224" height="72" rx="12" fill="#FFF"/>

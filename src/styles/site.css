@@ -311,29 +311,6 @@ body:has(.side-menu[open]) {
 	opacity: 0.85;
 }
 
-.help__title {
-	margin: 0 0 0.4rem;
-	font-size: 0.85rem;
-	font-weight: 700;
-}
-
-.help li a {
-	display: flex;
-	align-items: center;
-	gap: 0.7rem;
-	padding: 0.35rem 0;
-	font-size: 0.8rem;
-}
-
-.help .icon {
-	width: 18px;
-	height: 18px;
-}
-
-.help li a:hover {
-	text-decoration: underline;
-}
-
 .social {
 	display: flex;
 	justify-content: space-evenly;
@@ -357,6 +334,29 @@ body:has(.side-menu[open]) {
 .social .icon {
 	width: 18px;
 	height: 18px;
+}
+
+.help__title {
+	margin: 0 0 0.4rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.help li a {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.35rem 0;
+	font-size: 0.8rem;
+}
+
+.help .icon {
+	width: 18px;
+	height: 18px;
+}
+
+.help li a:hover {
+	text-decoration: underline;
 }
 
 .side-menu__copyright {

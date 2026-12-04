@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="154" viewBox="0 0 1000 154" fill="none">
+  <title>Deployment pipeline from code checks through image registry, development, saved plan and manual apply</title>
   <rect x="1" y="1" width="998" height="152" rx="18" fill="#F5F7F9" stroke="#DDE2EB"/>
   <path d="M118 65H881" stroke="#A7B2CF" stroke-width="2"/>
   <path d="M249 59L257 65L249 71M443 59L451 65L443 71M637 59L645 65L637 71M831 59L839 65L831 71" stroke="#283583" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
