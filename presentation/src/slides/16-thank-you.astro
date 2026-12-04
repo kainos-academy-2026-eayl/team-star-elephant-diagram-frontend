@@ -1,6 +1,7 @@
 ---
 import kainosLogo from "../assets/kainos-logo-white.png";
 import Presenter from "../components/Presenter.astro";
+import teamPhoto from "../assets/team-photo.jpeg";
 
 const { presenter } = Astro.props;
 const ribbons = Array.from({ length: 28 }, (_, index) => {
@@ -46,6 +47,9 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 			<p class="thank-you-members">Rose Aby, Adam Downie, Karen O’Rourke, Dáire Litter</p>
 		</div>
 	</div>
+	<figure class="team-photo">
+		<img src={teamPhoto.src} width={teamPhoto.width} height={teamPhoto.height} alt="Team Star Elephant Diagram making a heart with their hands: Adam, Rose, Dáire and Karen." />
+	</figure>
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
 		<p>Presenter: Dáire. Open the floor for 5 minutes of questions.</p>
@@ -98,6 +102,34 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		font-size: 0.28em;
 		line-height: 1.35;
 		letter-spacing: 0.06em;
+	}
+	.team-photo {
+		position: absolute;
+		top: 50%;
+		right: 5%;
+		width: 40%;
+		margin: 0;
+		border-radius: 0.7em;
+		overflow: hidden;
+		border: 1px solid #ffffff40;
+		box-shadow: 0 24px 50px -20px #0d1628cc;
+		transform: translateY(-50%);
+		animation: teamPhotoIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+	}
+	.team-photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	@keyframes teamPhotoIn {
+		from {
+			opacity: 0;
+			transform: translateY(calc(-50% + 16px));
+		}
+		to {
+			opacity: 1;
+			transform: translateY(-50%);
+		}
 	}
 	.thank-you-center {
 		margin: 0.2em 0;
@@ -194,6 +226,7 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		}
 	}
 	@media (prefers-reduced-motion: reduce), print {
+		.team-photo,
 		.thank-you-center,
 		.thank-you-sub,
 		.thank-you-footer,
@@ -206,6 +239,13 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		}
 	}
 	@media (max-width: 800px) {
+		.team-photo {
+			position: static;
+			width: 100%;
+			transform: none;
+			animation: none;
+			margin: 1em 0;
+		}
 		.thank-you-slide h1 {
 			font-size: 2.3em;
 		}
