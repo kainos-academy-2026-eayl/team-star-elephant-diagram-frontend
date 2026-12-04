@@ -59,7 +59,7 @@ const tables = [
 			</ol>
 		</div>
 	</div>
-	<p class="callout workbook-callout">Provisioned with <code>azurerm_application_insights_workbook</code>: dev and prod get the same dashboard, frontend and backend side by side, with no manual portal setup.</p>
+	<p class="callout workbook-callout">Provisioned via <code>azurerm_application_insights_workbook</code> as <code>sed-observability-dev</code> and <code>sed-observability-prod</code> — identical dashboards, frontend and backend side by side, with zero manual portal setup.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: Karen.</p>
 		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. The left side mirrors the five metric panels (request traffic, 4xx errors, CPU, replicas, restarts) plus the filter bar (time range defaults to 4 hours; both container apps are pre-selected). The right side is the three KQL tables used to drill into root cause.</p>

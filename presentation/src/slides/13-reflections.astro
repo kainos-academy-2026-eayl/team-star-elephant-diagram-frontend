@@ -3,14 +3,26 @@ import Slide from "../components/Slide.astro";
 ---
 
 <Slide presenter={Astro.props.presenter} title="What we learned & would change." section="14 / Reflections">
-	<div class="cards">
-		<div class="card"><h2>Make data durable</h2><p>Explore managed PostgreSQL, backups and a tested recovery process.</p></div>
-		<div class="card"><h2>Tighten promotion</h2><p>Link successful checks to publication and explicitly promote tested image versions.</p></div>
-		<div class="card"><h2>Prove operations</h2><p>Rehearse detection, diagnosis and recovery using our alerts and workbook.</p></div>
+	<div class="columns">
+		<div class="card">
+			<h2>What we learned</h2>
+			<ul>
+				<li><strong>Managing cloud resources properly</strong> — structuring, isolating, and maintaining Azure resources cleanly with Terraform.</li>
+				<li><strong>Greater understanding of GitHub Actions</strong> — automating builds, checks, and deployments across environments.</li>
+				<li><strong>Importance of observability</strong> — logs, workbooks, and alerts make issues visible before users report them.</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h2>What we would change</h2>
+			<ul>
+				<li><strong>Scheduled downtime overnight</strong> — scale down or stop non-essential environments when the site isn’t in use.</li>
+				<li><strong>More cost-efficient setup</strong> — right-size resources and cut idle spend across dev and prod.</li>
+				<li><strong>Playwright testing in CI/CD</strong> — run automated end-to-end browser tests directly in the deployment pipeline.</li>
+			</ul>
+		</div>
 	</div>
-	<p class="callout">[Placeholder] What we learned about platforms: add the team's real lessons here.</p>
 	<Fragment slot="notes">
-		<p>Suggested time: 60 seconds. Presenter: assign a team member.</p>
-		<p>These next steps follow from the checked-in design; they are proposals, not completed work. Add the team's real challenges and what you would do differently. Keep one specific example rather than a generic list.</p>
+		<p>Suggested time: 60 seconds.</p>
+		<p>Walk through the two columns: on the left, the 3 biggest takeaways from building the platform (managing cloud resources properly, GitHub Actions, and observability); on the right, the 3 improvements we'd make next (scheduled overnight downtime, better cost efficiency, and Playwright tests in CI/CD).</p>
 	</Fragment>
 </Slide>
