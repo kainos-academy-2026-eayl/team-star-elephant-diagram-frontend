@@ -25,7 +25,7 @@ export const slides = [
 	},
 	{ title: "What's the goal?", component: Goal, presenter: "Adam" },
 	{
-		title: "How the Site, GitHub, GitHub Actions & Azure Work Together",
+		title: "High-Level Design",
 		component: SiteToCloud,
 		presenter: "Dáire",
 	},
@@ -34,7 +34,11 @@ export const slides = [
 		component: InfrastructureAsCode,
 		presenter: "Rose",
 	},
-	{ title: "High-Level Design", component: Architecture, presenter: "Karen" },
+	{
+		title: "Azure Resource Structure",
+		component: Architecture,
+		presenter: "Karen",
+	},
 	{
 		title: "A traceable path to deployment",
 		component: Pipeline,

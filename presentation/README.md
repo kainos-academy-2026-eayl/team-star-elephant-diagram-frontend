@@ -27,7 +27,7 @@ Build output is in `dist/`; do not commit generated output or `node_modules/`.
   names, presentation date, blue-to-green gradient and original SVG line artwork.
 - Change the order in [src/deck.ts](src/deck.ts). Each entry's `presenter`
   sets the "Presented by" label shown in the bottom-right of that slide.
-- The high-level design slide contains its title and the supplied
+- The Azure Resource Structure slide contains its title and the supplied
   [Mermaid diagram](src/assets/architecture.mmd). Edit that source to change it.
   Mermaid renders locally in the browser; no external rendering service is used.
   An invisible layout link keeps Dev and Prod side by side without adding a
@@ -40,7 +40,7 @@ Build output is in `dist/`; do not commit generated output or `node_modules/`.
   displayed diagram; the [original Mermaid](src/assets/site-to-cloud.mmd) is kept
   as a reference. All fifteen components and fourteen connections are preserved.
   Small screens scroll horizontally rather than shrinking the labels.
-  The High-Level Design diagram still uses
+  The Azure Resource Structure diagram still uses
   [MermaidSlide.astro](src/components/MermaidSlide.astro).
 - Put private rehearsal guidance in each slide's `slot="notes"`.
   Notes are hidden from the normal view, **not confidential**: they are included

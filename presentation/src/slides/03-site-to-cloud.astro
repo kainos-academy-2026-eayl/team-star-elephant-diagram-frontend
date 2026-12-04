@@ -5,7 +5,11 @@ import Presenter from "../components/Presenter.astro";
 const { presenter } = Astro.props;
 ---
 
-<section class="slide site-to-cloud-slide" aria-label="How the Site, GitHub, GitHub Actions & Azure Work Together">
+<section class="slide site-to-cloud-slide" aria-label="High-Level Design">
+	<header class="site-to-cloud-header">
+		<p class="eyebrow">04 / Architecture</p>
+		<h1>High-Level Design.</h1>
+	</header>
 	<div id="site-to-cloud-diagram">
 		<Fragment set:html={diagram} />
 	</div>
@@ -24,6 +28,20 @@ const { presenter } = Astro.props;
 	}
 	.site-to-cloud-slide:not([hidden]) {
 		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 0.4em;
+	}
+	.site-to-cloud-slide > .site-to-cloud-header {
+		border-bottom: 1px solid var(--rule);
+		padding: 0.6em 1em 0.45em;
+		margin-bottom: 0;
+	}
+	.site-to-cloud-header .eyebrow {
+		margin-bottom: 0.35em;
+	}
+	.site-to-cloud-header h1 {
+		font-size: 2em;
+		margin: 0;
 	}
 	#site-to-cloud-diagram {
 		min-width: 0;
