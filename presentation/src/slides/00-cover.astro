@@ -1,4 +1,5 @@
 ---
+import kainosLogo from "../assets/kainos-logo-white.png";
 import Presenter from "../components/Presenter.astro";
 
 const { presenter } = Astro.props;
@@ -34,7 +35,7 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 			)}
 		</g>
 	</svg>
-	<header class="cover-brand">kainos<span class="cover-brand-divider" aria-hidden="true"></span><span class="cover-academy">Technologist<br />Academy</span></header>
+	<header class="cover-brand"><img class="cover-logo" src={kainosLogo.src} width={kainosLogo.width} height={kainosLogo.height} alt="Kainos" /><span class="cover-brand-divider" aria-hidden="true"></span><span class="cover-academy">Technologist<br />Academy</span></header>
 	<h1>Platforms Week 4 Checkpoint</h1>
 	<div class="cover-details">
 		<p class="cover-team">Team Star Elephant Diagram</p>
@@ -74,10 +75,15 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 	.cover-brand {
 		display: flex;
 		align-items: center;
-		gap: 0.65em;
+		gap: 0.32em;
 		font-size: 2.25em;
 		font-weight: 400;
 		letter-spacing: -0.055em;
+	}
+	.cover-logo {
+		display: block;
+		height: 0.95em;
+		width: auto;
 	}
 	.cover-brand-divider {
 		width: 1px;
