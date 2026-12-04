@@ -8,9 +8,37 @@ interface Props {
 }
 
 const { presenter, title, section } = Astro.props;
+const accentRibbons = Array.from({ length: 8 }, (_, index) => {
+	const offset = index * 10;
+	return `M ${860 + offset} -40 C ${930 + offset} ${140 + offset}, ${1140 - offset} ${110 + offset}, ${1400 + offset} ${290 + offset}`;
+});
 ---
 
-<section class="slide" aria-label={title}>
+<section class="slide content-slide" aria-label={title}>
+	<svg class="slide-ribbon-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+		{accentRibbons.map((path, index) => (
+			<path
+				d={path}
+				fill="none"
+				stroke={index % 2 === 0 ? "#283583" : "#61a83f"}
+				stroke-width="1.1"
+				opacity="0.09"
+			/>
+		))}
+		{accentRibbons.map((path, index) =>
+			index % 3 === 0 ? (
+				<path
+					class="slide-ribbon-pulse"
+					style={`animation-duration: ${7.5 + index * 0.9}s; animation-delay: -${index * 1.4}s;`}
+					d={path}
+					fill="none"
+					stroke={index === 0 ? "#61a83f" : "#283583"}
+					stroke-width="2"
+					stroke-linecap="round"
+				/>
+			) : null,
+		)}
+	</svg>
 	<header>
 		<p class="eyebrow">{section}</p>
 		<h1>{title}</h1>
@@ -21,3 +49,37 @@ const { presenter, title, section } = Astro.props;
 		<slot name="notes" />
 	</aside>
 </section>
+
+<style>
+	.content-slide {
+		isolation: isolate;
+		overflow: hidden;
+	}
+	.slide-ribbon-art {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.slide-ribbon-pulse {
+		opacity: 0.32;
+		stroke-dasharray: 140 720;
+		animation: slideRibbonDrift 9s linear infinite;
+	}
+	@keyframes slideRibbonDrift {
+		from {
+			stroke-dashoffset: 860;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce), print {
+		.slide-ribbon-pulse {
+			animation: none;
+			display: none;
+		}
+	}
+</style>

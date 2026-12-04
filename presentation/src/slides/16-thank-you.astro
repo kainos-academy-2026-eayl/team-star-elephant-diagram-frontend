@@ -6,26 +6,63 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 	const offset = index * 6;
 	return `M ${650 + offset} 790 C ${550 + offset} ${420 + offset}, ${1040 - offset} ${670 - offset}, ${1010 + offset} ${180 - offset} S ${1180 + offset} ${60 + offset}, ${1440 + offset} 580`;
 });
+const topics = [
+	"Architecture & Azure",
+	"Terraform & OIDC",
+	"CI/CD & Testing",
+	"Observability & WAF",
+];
 ---
 
 <section class="slide thank-you-slide" aria-label="Thank you">
 	<svg class="thank-you-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-		{ribbons.map((path, index) => (
-			<path d={path} fill="none" stroke="white" stroke-width={index % 7 === 0 ? 2 : 0.8} opacity={index % 7 === 0 ? 0.32 : 0.12} />
-		))}
+		<g class="wave-group">
+			{ribbons.map((path, index) => (
+				<path
+					class="ribbon-base"
+					d={path}
+					fill="none"
+					stroke="white"
+					stroke-width={index % 7 === 0 ? 1.6 : 0.85}
+					opacity={index % 7 === 0 ? 0.25 : 0.13}
+				/>
+			))}
+			{ribbons.map((path, index) =>
+				index % 3 === 0 ? (
+					<path
+						class={index % 6 === 0 ? "ribbon-glow ribbon-glow--strong" : "ribbon-glow ribbon-glow--soft"}
+						style={`animation-duration: ${3.6 + (index % 4) * 0.7}s; animation-delay: -${(index * 0.55).toFixed(2)}s;`}
+						d={path}
+						fill="none"
+						stroke-linecap="round"
+					/>
+				) : null,
+			)}
+		</g>
 	</svg>
 	<header class="thank-you-brand">kainos<span class="thank-you-brand-divider" aria-hidden="true"></span><span class="thank-you-academy">Technologist<br />Academy</span></header>
 	<div class="thank-you-center">
 		<h1>Thank you.</h1>
 		<p class="thank-you-sub">Any questions?</p>
+		<div class="qa-section">
+			<p class="qa-label">Ask us about</p>
+			<div class="qa-topics">
+				{topics.map((topic, index) => (
+					<span class="qa-pill" style={`animation-delay: ${200 + index * 65}ms;`}>{topic}</span>
+				))}
+			</div>
+		</div>
 	</div>
-	<div class="thank-you-details">
-		<p class="thank-you-team">Team Star Elephant Diagram</p>
-		<p class="thank-you-members">Rose Aby, Adam Downie, Karen O’Rourke, Dáire Litter</p>
+	<div class="thank-you-footer">
+		<div class="thank-you-details">
+			<p class="thank-you-team">Team Star Elephant Diagram</p>
+			<p class="thank-you-members">Rose Aby, Adam Downie, Karen O’Rourke, Dáire Litter</p>
+		</div>
+		<span class="thank-you-status"><span class="status-dot" aria-hidden="true"></span>SEDSHED &middot; Live on Azure Container Apps</span>
 	</div>
 	<Presenter name={presenter} />
 	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
-		<p>Presenter: Dáire. Open the floor for 5 minutes of questions.</p>
+		<p>Presenter: Dáire. Open the floor for 5 minutes of questions. Use the topic pills as prompts if anyone wants to dive deeper into Azure architecture, Terraform/OIDC, CI/CD &amp; testing, or observability &amp; WAF findings.</p>
 	</aside>
 </section>
 
@@ -34,10 +71,10 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		padding: 5.5%;
+		padding: 5%;
 		color: #fff;
 		background: linear-gradient(122deg, #283583 10%, #304575 47%, #3c674e 77%, #3c6428 100%);
-		border-top-color: #8bd16a;
+		border-top: 4px solid #8bd16a;
 	}
 	.thank-you-slide:not([hidden]) {
 		display: flex;
@@ -55,9 +92,12 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		display: flex;
 		align-items: center;
 		gap: 0.65em;
-		font-size: 2.25em;
+		font-size: 2.15em;
 		font-weight: 400;
 		letter-spacing: -0.055em;
+		border-bottom: none;
+		padding-bottom: 0;
+		margin-bottom: 0;
 	}
 	.thank-you-brand-divider {
 		width: 1px;
@@ -70,36 +110,180 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		letter-spacing: 0.06em;
 	}
 	.thank-you-center {
-		margin: 0.5em 0;
+		margin: 0.2em 0;
+		animation: thankYouReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 	.thank-you-slide h1 {
 		color: #fff;
-		font-size: 3.4em;
+		font-size: 3.3em;
 		font-weight: 600;
-		line-height: 1.05;
+		line-height: 1.02;
 		letter-spacing: -0.035em;
 		max-width: none;
 		margin: 0;
 	}
 	.thank-you-sub {
 		color: #d7f0c9;
-		font-size: 1.35em;
-		margin: 0.45em 0 0;
+		font-size: 1.3em;
+		margin: 0.35em 0 0;
+		animation: thankYouReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+	}
+	.qa-section {
+		margin-top: 1.1em;
+	}
+	.qa-label {
+		font-size: 0.52em;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #9be878;
+		margin: 0 0 0.6em;
+	}
+	.qa-topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45em;
+		max-width: 30em;
+	}
+	.qa-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.38em 0.82em;
+		border-radius: 999px;
+		background: #ffffff18;
+		border: 1px solid #ffffff38;
+		backdrop-filter: blur(8px);
+		color: #fff;
+		font-size: 0.62em;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+		animation: thankYouReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.qa-pill:hover {
+		background: #8bd16a2e;
+		border-color: #9be878aa;
+		transform: translateY(-2px);
+	}
+	.thank-you-footer {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1em;
+		flex-wrap: wrap;
+		animation: thankYouReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
 	}
 	.thank-you-team {
-		font-size: 1.12em;
-		margin: 0 0 0.4em;
+		font-size: 1.08em;
+		margin: 0 0 0.35em;
 	}
 	.thank-you-members {
-		font-size: 0.93em;
+		font-size: 0.88em;
 		margin: 0;
+		color: #ffffffdb;
 	}
 	.thank-you-details {
-		border-left: 2px solid #8bd16a;
+		border-left: 3px solid #8bd16a;
 		padding-left: 0.85em;
+	}
+	.thank-you-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		padding: 0.36em 0.8em;
+		border-radius: 999px;
+		background: #0d162845;
+		border: 1px solid #ffffff2b;
+		color: #e4f7da;
+		font-size: 0.56em;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+	}
+	.status-dot {
+		width: 0.5em;
+		height: 0.5em;
+		border-radius: 50%;
+		background: #9be878;
+		box-shadow: 0 0 0 0 #9be87888;
+		animation: statusPulse 2.2s ease-out infinite;
 	}
 	.thank-you-slide :global(.presenter-tag) {
 		color: #ffffffb8;
+	}
+	.wave-group {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: waveSway 6.5s ease-in-out infinite alternate;
+	}
+	.ribbon-glow {
+		stroke-dasharray: 290 1050;
+		animation: ribbonFlow 4.5s linear infinite;
+	}
+	.ribbon-glow--strong {
+		stroke: #ffffff;
+		stroke-width: 2.2;
+		opacity: 0.52;
+		filter: drop-shadow(0 0 5px #ffffff66);
+	}
+	.ribbon-glow--soft {
+		stroke: #ffffff;
+		stroke-width: 1.6;
+		opacity: 0.36;
+		filter: drop-shadow(0 0 4px #ffffff4d);
+	}
+	@keyframes waveSway {
+		0% {
+			transform: translate(-18px, 14px) rotate(-1.8deg) scale(1.02);
+		}
+		50% {
+			transform: translate(12px, -16px) rotate(1.2deg) scale(1.05);
+		}
+		100% {
+			transform: translate(26px, 10px) rotate(2.2deg) scale(1.03);
+		}
+	}
+	@keyframes ribbonFlow {
+		from {
+			stroke-dashoffset: 1340;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes statusPulse {
+		0% {
+			box-shadow: 0 0 0 0 #9be87888;
+		}
+		70% {
+			box-shadow: 0 0 0 0.45em #9be87800;
+		}
+		100% {
+			box-shadow: 0 0 0 0 #9be87800;
+		}
+	}
+	@keyframes thankYouReveal {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce), print {
+		.thank-you-center,
+		.thank-you-sub,
+		.qa-pill,
+		.thank-you-footer,
+		.status-dot,
+		.wave-group,
+		.ribbon-glow {
+			animation: none;
+		}
+		.ribbon-glow {
+			display: none;
+		}
 	}
 	@media (max-width: 800px) {
 		.thank-you-slide h1 {

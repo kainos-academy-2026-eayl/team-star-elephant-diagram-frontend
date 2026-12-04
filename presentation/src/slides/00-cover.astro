@@ -10,9 +10,29 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 
 <section class="slide cover-slide" aria-label="Platforms Week 4 Checkpoint">
 	<svg class="cover-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-		{ribbons.map((path, index) => (
-			<path d={path} fill="none" stroke="white" stroke-width={index % 7 === 0 ? 2 : 0.8} opacity={index % 7 === 0 ? 0.32 : 0.12} />
-		))}
+		<g class="wave-group">
+			{ribbons.map((path, index) => (
+				<path
+					class="cover-ribbon-base"
+					d={path}
+					fill="none"
+					stroke="white"
+					stroke-width={index % 7 === 0 ? 1.6 : 0.85}
+					opacity={index % 7 === 0 ? 0.25 : 0.13}
+				/>
+			))}
+			{ribbons.map((path, index) =>
+				index % 3 === 0 ? (
+					<path
+						class={index % 6 === 0 ? "cover-ribbon-glow cover-ribbon-glow--strong" : "cover-ribbon-glow cover-ribbon-glow--soft"}
+						style={`animation-duration: ${3.6 + (index % 4) * 0.7}s; animation-delay: -${(index * 0.55).toFixed(2)}s;`}
+						d={path}
+						fill="none"
+						stroke-linecap="round"
+					/>
+				) : null,
+			)}
+		</g>
 	</svg>
 	<header class="cover-brand">kainos<span class="cover-brand-divider" aria-hidden="true"></span><span class="cover-academy">Technologist<br />Academy</span></header>
 	<h1>Platforms Week 4 Checkpoint</h1>
@@ -91,8 +111,57 @@ const ribbons = Array.from({ length: 28 }, (_, index) => {
 		margin: 0;
 	}
 	.cover-details {
-		border-left: 2px solid #8bd16a;
+		border-left: 3px solid #8bd16a;
 		padding-left: 0.85em;
+	}
+	.wave-group {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: waveSway 6.5s ease-in-out infinite alternate;
+	}
+	.cover-ribbon-glow {
+		stroke-dasharray: 290 1050;
+		animation: coverRibbonFlow 4.5s linear infinite;
+	}
+	.cover-ribbon-glow--strong {
+		stroke: #ffffff;
+		stroke-width: 2.2;
+		opacity: 0.52;
+		filter: drop-shadow(0 0 5px #ffffff66);
+	}
+	.cover-ribbon-glow--soft {
+		stroke: #ffffff;
+		stroke-width: 1.6;
+		opacity: 0.36;
+		filter: drop-shadow(0 0 4px #ffffff4d);
+	}
+	@keyframes waveSway {
+		0% {
+			transform: translate(-18px, 14px) rotate(-1.8deg) scale(1.02);
+		}
+		50% {
+			transform: translate(12px, -16px) rotate(1.2deg) scale(1.05);
+		}
+		100% {
+			transform: translate(26px, 10px) rotate(2.2deg) scale(1.03);
+		}
+	}
+	@keyframes coverRibbonFlow {
+		from {
+			stroke-dashoffset: 1340;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce), print {
+		.wave-group,
+		.cover-ribbon-glow {
+			animation: none;
+		}
+		.cover-ribbon-glow {
+			display: none;
+		}
 	}
 	@media (max-width: 800px) {
 		.cover-slide h1 {

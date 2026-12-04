@@ -5,6 +5,7 @@
 	--font-body: "DM Sans Variable", Arial, sans-serif;
 	--font-display: "Cormorant Garamond Variable", Georgia, serif;
 	--navy: #283583;
+	--teal: #2f6b57;
 	--lime: #61a83f;
 	--lime-dark: #3c6428;
 	--paper: #f0f0ed;
@@ -122,15 +123,24 @@ button:disabled {
 	container-type: inline-size;
 }
 .slide {
-	background: #fff;
+	position: relative;
+	background:
+		linear-gradient(90deg, var(--navy) 0%, var(--teal) 55%, var(--lime) 100%)
+		top / 100% 4px no-repeat,
+		radial-gradient(circle at 96% 4%, #61a83f12 0%, transparent 40%),
+		radial-gradient(circle at 4% 96%, #2835830c 0%, transparent 38%),
+		#fff;
 	border: 1px solid var(--rule);
-	border-top: 4px solid var(--lime);
+	border-top: 0;
 	border-radius: 0.9rem;
-	padding: 4.5%;
+	padding: 3.6% 4.5%;
 	margin-bottom: 1rem;
 	min-height: 36rem;
 	box-shadow: 0 18px 48px -20px #28358326;
 	font-size: clamp(1rem, 2cqi, 1.8rem);
+}
+.slide:not([hidden]) {
+	animation: deckSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .enhanced .slide {
 	aspect-ratio: 16 / 9;
@@ -190,10 +200,30 @@ p {
 	grid-template-columns: 1fr 1fr;
 }
 .card {
-	background: #f8f9f6;
+	background: linear-gradient(180deg, #ffffff 0%, #f6f8f4 100%);
 	border: 1px solid #dfe3da;
+	border-top: 3px solid var(--navy);
 	border-radius: 0.55em;
 	padding: 1em;
+	box-shadow: 0 6px 18px -16px #28358333;
+	transition:
+		transform 200ms ease,
+		box-shadow 200ms ease;
+}
+.slide:not([hidden]) .card {
+	animation: deckCardIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.slide:not([hidden]) .card:nth-child(2) {
+	border-top-color: var(--teal);
+	animation-delay: 70ms;
+}
+.slide:not([hidden]) .card:nth-child(3) {
+	border-top-color: var(--lime);
+	animation-delay: 140ms;
+}
+.card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 26px -18px #28358345;
 }
 .card p,
 li {
@@ -224,10 +254,13 @@ li {
 .callout {
 	font-size: 0.7em;
 	padding: 0.8em 1em;
-	border-left: 0.25em solid var(--lime-dark);
-	border-radius: 0 0.4em 0.4em 0;
-	background: #eef5eb;
+	border-left: 0.28em solid var(--lime-dark);
+	border-radius: 0 0.45em 0.45em 0;
+	background: linear-gradient(90deg, #e8f3e3 0%, #f3f7f0 100%);
 	margin-top: 1.1em;
+}
+.slide:not([hidden]) .callout {
+	animation: deckCardIn 340ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 .closing {
 	font-family: var(--font-display);
@@ -243,6 +276,9 @@ ul {
 li {
 	line-height: 1.5;
 	margin-bottom: 0.55em;
+}
+ul li::marker {
+	color: var(--lime-dark);
 }
 code {
 	font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -280,6 +316,9 @@ table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 0.74em;
+	border-radius: 0.55em;
+	overflow: hidden;
+	box-shadow: 0 6px 18px -16px #28358333;
 }
 th,
 td {
@@ -288,7 +327,7 @@ td {
 	border-bottom: 1px solid var(--rule);
 }
 thead {
-	background: var(--navy);
+	background: linear-gradient(90deg, var(--navy) 0%, #304575 100%);
 	color: #fff;
 }
 tbody tr:nth-child(even) {
@@ -415,7 +454,7 @@ progress::-moz-progress-bar {
 	display: block;
 	width: 100%;
 	height: auto;
-	margin: 0 0 0.65em;
+	margin: 0 0 0.45em;
 }
 .pipeline-stages .steps {
 	grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -428,10 +467,66 @@ progress::-moz-progress-bar {
 	align-items: flex-start;
 	gap: 0.55em;
 	padding: 0.7em;
-	border: 1px solid var(--rule);
+	border: 1px solid #dfe3da;
+	border-top: 3px solid var(--navy);
 	border-radius: 0.5em;
-	background: #f8f9f6;
+	background: linear-gradient(180deg, #ffffff 0%, #f6f8f4 100%);
 	font-size: 0.73em;
+	transition:
+		transform 200ms ease,
+		box-shadow 200ms ease;
+}
+.slide:not([hidden]) .pipeline-stages .steps li {
+	animation: deckCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.slide:not([hidden]) .pipeline-stages .steps li:nth-child(2) {
+	border-top-color: #304575;
+	animation-delay: 50ms;
+}
+.slide:not([hidden]) .pipeline-stages .steps li:nth-child(3) {
+	border-top-color: var(--teal);
+	animation-delay: 100ms;
+}
+.slide:not([hidden]) .pipeline-stages .steps li:nth-child(4) {
+	border-top-color: #4a8948;
+	animation-delay: 150ms;
+}
+.slide:not([hidden]) .pipeline-stages .steps li:nth-child(5) {
+	border-top-color: var(--lime);
+	animation-delay: 200ms;
+}
+.pipeline-stages .steps li:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 22px -16px #28358340;
+}
+@keyframes deckSlideIn {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@keyframes deckCardIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@media (prefers-reduced-motion: reduce), print {
+	.slide:not([hidden]),
+	.slide:not([hidden]) .card,
+	.slide:not([hidden]) .callout,
+	.slide:not([hidden]) .pipeline-stages .steps li {
+		animation: none;
+		transition: none;
+	}
 }
 .pipeline-stages .steps li::before {
 	display: none;

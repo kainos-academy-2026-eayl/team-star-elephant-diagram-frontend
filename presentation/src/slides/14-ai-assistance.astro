@@ -3,17 +3,42 @@ import Slide from "../components/Slide.astro";
 ---
 
 <Slide presenter={Astro.props.presenter} title="AI & testing." section="15 / AI & testing">
-	<div class="cards">
-		<div class="card">
-			<h2>AI in building &amp; IaC</h2>
+	<div class="quality-strip" aria-label="Automated quality flow">
+		<span class="stage"><span class="stage-dot"></span>AI-assisted code &amp; IaC</span>
+		<span class="stage-arrow" aria-hidden="true"></span>
+		<span class="stage"><span class="stage-dot"></span>Biome lint &amp; format</span>
+		<span class="stage-arrow" aria-hidden="true"></span>
+		<span class="stage"><span class="stage-dot"></span>Vitest &amp; Node tests</span>
+		<span class="stage-arrow" aria-hidden="true"></span>
+		<span class="stage stage-accent"><span class="stage-dot"></span>Playwright E2E &amp; Azure</span>
+	</div>
+	<div class="cards ai-cards">
+		<div class="card ai-card ai-card--navy">
+			<div class="card-head">
+				<span class="card-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+						<path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+					</svg>
+				</span>
+				<h2>AI in building &amp; IaC</h2>
+			</div>
 			<ul>
 				<li>Scaffolded Terraform modules, Dockerfiles &amp; GitHub Actions</li>
 				<li>Accelerated frontend UI, API routes &amp; boilerplate</li>
 				<li>Freed time to focus on architecture &amp; cloud integration</li>
 			</ul>
 		</div>
-		<div class="card">
-			<h2>Automated testing</h2>
+		<div class="card ai-card ai-card--lime">
+			<div class="card-head">
+				<span class="card-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+						<path d="M9 12l2 2 4-4" />
+					</svg>
+				</span>
+				<h2>Automated testing</h2>
+			</div>
 			<ul>
 				<li>Frontend: <code>Vitest</code> &amp; <code>Supertest</code> route/unit tests</li>
 				<li>Backend: Node test runner (<code>node --test</code>)</li>
@@ -21,8 +46,17 @@ import Slide from "../components/Slide.astro";
 				<li><code>Biome</code> lint &amp; format gated in CI on every PR</li>
 			</ul>
 		</div>
-		<div class="card">
-			<h2>Limits &amp; verification</h2>
+		<div class="card ai-card ai-card--teal">
+			<div class="card-head">
+				<span class="card-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<circle cx="11" cy="11" r="7" />
+						<path d="M20 20l-3.5-3.5" />
+						<path d="M8.5 11l1.7 1.7 3.3-3.4" />
+					</svg>
+				</span>
+				<h2>Limits &amp; verification</h2>
+			</div>
 			<ul>
 				<li>Occasionally guessed Azure config or outdated APIs</li>
 				<li>Every Terraform plan &amp; workflow still reviewed by hand</li>
@@ -30,9 +64,168 @@ import Slide from "../components/Slide.astro";
 			</ul>
 		</div>
 	</div>
-	<p class="callout">AI multiplied our pace on boilerplate, while automated tests and real cloud runs kept every change trustworthy.</p>
+	<p class="callout ai-callout">AI multiplied our pace on boilerplate, while automated tests and real cloud runs kept every change trustworthy.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: Dáire.</p>
 		<p>Highlight how AI accelerated boilerplate (Terraform, workflows, UI/API code) while automated testing (Vitest/Supertest, Node tests, Playwright E2E, Biome) and real Azure runs caught wrong assumptions before they hit prod.</p>
 	</Fragment>
 </Slide>
+
+<style>
+	.quality-strip {
+		display: flex;
+		align-items: center;
+		gap: 0.45em;
+		margin-bottom: 0.55em;
+		padding: 0.38em 0.65em;
+		border-radius: 0.55em;
+		background: linear-gradient(90deg, #f3f5fa 0%, #eef5eb 100%);
+		border: 1px solid #dce3d8;
+		animation: aiFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.stage {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		font-size: 0.55em;
+		font-weight: 700;
+		color: var(--navy);
+		white-space: nowrap;
+	}
+	.stage-accent {
+		color: var(--lime-dark);
+	}
+	.stage-dot {
+		width: 0.48em;
+		height: 0.48em;
+		border-radius: 50%;
+		background: var(--navy);
+		flex: 0 0 auto;
+	}
+	.stage-accent .stage-dot {
+		background: var(--lime);
+	}
+	.stage-arrow {
+		flex: 1 1 1em;
+		min-width: 0.8em;
+		height: 2px;
+		background: linear-gradient(90deg, #28358340, #61a83f90);
+		position: relative;
+	}
+	.stage-arrow::after {
+		content: "";
+		position: absolute;
+		right: 0;
+		top: 50%;
+		width: 0.35em;
+		height: 0.35em;
+		border-top: 2px solid var(--lime-dark);
+		border-right: 2px solid var(--lime-dark);
+		transform: translateY(-50%) rotate(45deg);
+	}
+	.ai-cards {
+		margin: 0.45em 0;
+	}
+	.ai-card {
+		padding: 0.78em 0.85em;
+		border-top: 3px solid var(--navy);
+		background: #fafbf8;
+		transition: transform 200ms ease, box-shadow 200ms ease;
+		animation: aiFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.ai-card li {
+		font-size: 0.76em;
+		line-height: 1.38;
+		margin-bottom: 0.35em;
+	}
+	.ai-card li:last-child {
+		margin-bottom: 0;
+	}
+	.ai-card:nth-child(1) {
+		animation-delay: 60ms;
+	}
+	.ai-card:nth-child(2) {
+		animation-delay: 140ms;
+	}
+	.ai-card:nth-child(3) {
+		animation-delay: 220ms;
+	}
+	.ai-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 24px -16px #28358340;
+	}
+	.ai-card--navy {
+		border-top-color: #283583;
+	}
+	.ai-card--lime {
+		border-top-color: #61a83f;
+	}
+	.ai-card--teal {
+		border-top-color: #2f6b57;
+	}
+	.card-head {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		margin-bottom: 0.5em;
+	}
+	.card-head h2 {
+		margin: 0;
+		font-size: 0.88em;
+	}
+	.card-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.55em;
+		height: 1.55em;
+		border-radius: 0.42em;
+		background: #e9ecf4;
+		color: var(--navy);
+		flex: 0 0 auto;
+	}
+	.ai-card--lime .card-icon {
+		background: #e6f2e0;
+		color: var(--lime-dark);
+	}
+	.ai-card--teal .card-icon {
+		background: #e3f0ec;
+		color: #2f6b57;
+	}
+	.card-icon svg {
+		width: 0.92em;
+		height: 0.92em;
+	}
+	.ai-callout {
+		margin-top: 0.6em;
+		padding: 0.6em 0.85em;
+		font-size: 0.66em;
+		animation: aiFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+	}
+	@keyframes aiFadeUp {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (max-width: 800px) {
+		.quality-strip {
+			flex-wrap: wrap;
+		}
+		.stage-arrow {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce), print {
+		.quality-strip,
+		.ai-card,
+		.ai-callout {
+			animation: none;
+			transition: none;
+		}
+	}
+</style>
