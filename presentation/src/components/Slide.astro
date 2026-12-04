@@ -25,19 +25,7 @@ const accentRibbons = Array.from({ length: 8 }, (_, index) => {
 				opacity="0.09"
 			/>
 		))}
-		{accentRibbons.map((path, index) =>
-			index % 3 === 0 ? (
-				<path
-					class="slide-ribbon-pulse"
-					style={`animation-duration: ${7.5 + index * 0.9}s; animation-delay: -${index * 1.4}s;`}
-					d={path}
-					fill="none"
-					stroke={index === 0 ? "#61a83f" : "#283583"}
-					stroke-width="2"
-					stroke-linecap="round"
-				/>
-			) : null,
-		)}
+		<path class="slide-ribbon-pulse" d={accentRibbons[2]} fill="none" stroke="#61a83f" stroke-width="2" stroke-linecap="round" />
 	</svg>
 	<header>
 		<p class="eyebrow">{section}</p>
@@ -64,9 +52,9 @@ const accentRibbons = Array.from({ length: 8 }, (_, index) => {
 		pointer-events: none;
 	}
 	.slide-ribbon-pulse {
-		opacity: 0.32;
-		stroke-dasharray: 140 720;
-		animation: slideRibbonDrift 9s linear infinite;
+		opacity: 0.35;
+		stroke-dasharray: 180 720;
+		animation: slideRibbonDrift 7s linear infinite;
 	}
 	@keyframes slideRibbonDrift {
 		from {

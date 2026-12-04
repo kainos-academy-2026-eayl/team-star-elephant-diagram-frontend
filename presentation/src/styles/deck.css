@@ -147,7 +147,7 @@ button:disabled {
 	min-height: 0;
 	margin: 0;
 }
-.slide > header:not(.cover-brand) {
+.slide > header:not(.cover-brand, .thank-you-brand) {
 	border-bottom: 1px solid var(--rule);
 	padding-bottom: 0.7em;
 	margin-bottom: 0.95em;
@@ -200,6 +200,7 @@ p {
 	grid-template-columns: 1fr 1fr;
 }
 .card {
+	position: relative;
 	background: linear-gradient(180deg, #ffffff 0%, #f6f8f4 100%);
 	border: 1px solid #dfe3da;
 	border-top: 3px solid var(--navy);
@@ -224,6 +225,26 @@ p {
 .card:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 12px 26px -18px #28358345;
+}
+.cards--flow {
+	gap: 1.6em;
+}
+.cards--flow > .card:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: -1.25em;
+	width: 0.9em;
+	height: 0.9em;
+	border-radius: 50%;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23283583' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")
+		center / 70% no-repeat,
+		#fff;
+	border: 1px solid #d5dceb;
+	box-shadow: 0 4px 10px -6px #28358340;
+	transform: translateY(-50%);
+	z-index: 1;
 }
 .card p,
 li {
@@ -287,6 +308,7 @@ code {
 	color: var(--navy);
 	padding: 0.16em 0.35em;
 	border-radius: 0.3em;
+	white-space: nowrap;
 	overflow-wrap: anywhere;
 }
 .steps {
@@ -621,6 +643,12 @@ progress::-moz-progress-bar {
 	}
 	table {
 		font-size: 0.65em;
+	}
+	code {
+		white-space: normal;
+	}
+	.cards--flow > .card:not(:last-child)::after {
+		display: none;
 	}
 	th,
 	td {

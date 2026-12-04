@@ -1,95 +1,189 @@
 ---
 import Slide from "../components/Slide.astro";
+
+const metrics = [
+	{ name: "Request traffic", metric: "Requests" },
+	{ name: "4xx errors", metric: "Requests · 4xx" },
+	{ name: "CPU usage", metric: "UsageNanoCores" },
+	{ name: "Replicas", metric: "Replicas" },
+	{ name: "Restarts", metric: "RestartCount" },
+];
+const tables = [
+	{
+		name: "Application errors",
+		table: "ContainerAppConsoleLogs_CL",
+		purpose: "stderr and 4xx/5xx lines, Postgres sidecar excluded",
+	},
+	{
+		name: "System logs",
+		table: "ContainerAppSystemLogs_CL",
+		purpose: "Revision and lifecycle events",
+	},
+	{
+		name: "Availability",
+		table: "availabilityResults",
+		purpose: "/health pass/fail and latency",
+	},
+];
 ---
 
 <Slide presenter={Astro.props.presenter} title="Workbooks." section="11 / Observability">
-	<div class="workbook-params" aria-label="Workbook filter parameters">
-		<span class="param-pill"><span class="param-key">TimeRange</span> 4h default</span>
-		<span class="param-pill"><span class="param-key">Apps</span> Frontend + Backend</span>
-		<span class="param-pill"><span class="param-key">Source</span> Log Analytics + App Insights</span>
-		<span class="param-pill param-pill--iac"><span class="param-key">IaC</span> observability.json.tftpl</span>
-	</div>
-	<div class="columns workbook-cols">
-		<div class="card">
-			<h2>Live metrics (5 panels)</h2>
-			<ul>
-				<li><strong>Request Traffic</strong> &amp; <strong>Request Errors (4xx)</strong> filtered by status code</li>
-				<li><strong>CPU usage</strong> (<code>UsageNanoCores</code>) alongside active <strong>Replicas</strong></li>
-				<li><strong>Container restarts</strong> (<code>RestartCount</code>) to catch crash loops early</li>
-				<li>Multi-select lets us compare frontend and backend side by side</li>
-			</ul>
+	<div class="workbook-layout">
+		<div class="card wb-card">
+			<h2>Metric panels</h2>
+			<div class="wb-tiles">
+				{metrics.map(({ name, metric }) => (
+					<div class="wb-tile">
+						<span class="wb-tile-name">{name}</span>
+						<code>{metric}</code>
+					</div>
+				))}
+				<div class="wb-tile wb-tile--filter">
+					<span class="wb-tile-name">Filters</span>
+					<span class="wb-tile-meta">Time range · Apps · Workspace</span>
+				</div>
+			</div>
 		</div>
-		<div class="card">
-			<h2>KQL diagnosis (3 tables)</h2>
-			<ul>
-				<li><strong>Application errors</strong> (<code>ContainerAppConsoleLogs_CL</code>) — filters <code>stderr</code> &amp; 4xx/5xx while excluding noisy Postgres sidecar logs</li>
-				<li><strong>System logs</strong> (<code>ContainerAppSystemLogs_CL</code>) — revision &amp; lifecycle events</li>
-				<li><strong>Availability Results</strong> (<code>availabilityResults</code>) — <code>/health</code> status &amp; latency</li>
-			</ul>
+		<div class="card wb-card">
+			<h2>KQL diagnosis</h2>
+			<ol class="wb-rows">
+				{tables.map(({ name, table, purpose }) => (
+					<li class="wb-row">
+						<div class="wb-row-head">
+							<strong>{name}</strong>
+							<code>{table}</code>
+						</div>
+						<span class="wb-row-purpose">{purpose}</span>
+					</li>
+				))}
+			</ol>
 		</div>
 	</div>
-	<p class="callout workbook-callout">Provisioned via <code>azurerm_application_insights_workbook</code> so dev and prod share the exact same operational dashboard with zero manual portal setup.</p>
+	<p class="callout workbook-callout">Provisioned with <code>azurerm_application_insights_workbook</code>: dev and prod get the same dashboard, frontend and backend side by side, with no manual portal setup.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: Karen.</p>
-		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. Walk through the top filter pills (TimeRange, Frontend + Backend Container Apps, Log Analytics workspace), then explain how the 5 metric panels spot issues at a glance and the 3 KQL tables let us drill straight into root cause (application errors, system revision logs, and /health availability results).</p>
+		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. The left side mirrors the five metric panels (request traffic, 4xx errors, CPU, replicas, restarts) plus the filter bar (time range defaults to 4 hours; both container apps are pre-selected). The right side is the three KQL tables used to drill into root cause.</p>
 	</Fragment>
 </Slide>
 
 <style>
-	.workbook-params {
+	.workbook-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: 0.8em;
+		margin: 0.3em 0 0;
+	}
+	.wb-card {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4em;
-		margin-bottom: 0.45em;
+		flex-direction: column;
+		padding: 0.85em 0.95em;
 	}
-	.param-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35em;
-		padding: 0.25em 0.6em;
-		border-radius: 999px;
-		background: #f2f4fa;
-		border: 1px solid #d5dceb;
-		color: var(--ink);
-		font-size: 0.54em;
-		font-weight: 600;
-	}
-	.param-pill--iac {
-		background: #eef5eb;
-		border-color: #cce0c2;
-		color: var(--lime-dark);
-	}
-	.param-key {
-		color: var(--navy);
-		font-weight: 800;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		font-size: 0.88em;
-	}
-	.param-pill--iac .param-key {
-		color: var(--lime-dark);
-	}
-	.workbook-cols {
-		margin: 0.35em 0;
-	}
-	.workbook-cols .card {
-		padding: 0.72em 0.88em;
-	}
-	.workbook-cols h2 {
-		margin-bottom: 0.48em;
+	.wb-card h2 {
 		font-size: 0.9em;
+		margin-bottom: 0.6em;
 	}
-	.workbook-cols li {
-		font-size: 0.74em;
-		line-height: 1.36;
-		margin-bottom: 0.32em;
+	.wb-tiles {
+		flex: 1 1 auto;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-rows: repeat(2, minmax(0, 1fr));
+		gap: 0.45em;
 	}
-	.workbook-cols li:last-child {
-		margin-bottom: 0;
+	.wb-tile {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.4em;
+		padding: 0.55em 0.6em;
+		border-radius: 0.45em;
+		background: #fff;
+		border: 1px solid #dfe3da;
+		border-left: 3px solid var(--navy);
+	}
+	.wb-tile:nth-child(3n + 2) {
+		border-left-color: var(--teal);
+	}
+	.wb-tile:nth-child(3n) {
+		border-left-color: var(--lime);
+	}
+	.wb-tile-name {
+		font-size: 0.62em;
+		font-weight: 700;
+		color: var(--navy);
+	}
+	.wb-tile code {
+		align-self: flex-start;
+		font-size: 0.5em;
+	}
+	.wb-tile--filter {
+		background: #eef5eb;
+		border: 1px dashed #b9d4ab;
+		border-left: 3px solid var(--lime-dark);
+	}
+	.wb-tile--filter .wb-tile-name {
+		color: var(--lime-dark);
+	}
+	.wb-tile-meta {
+		font-size: 0.52em;
+		color: var(--muted);
+		line-height: 1.3;
+	}
+	.wb-rows {
+		flex: 1 1 auto;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-rows: repeat(3, minmax(0, 1fr));
+		gap: 0.45em;
+	}
+	.wb-row {
+		display: grid;
+		align-content: center;
+		gap: 0.25em;
+		margin: 0;
+		padding: 0.5em 0.65em;
+		border-radius: 0.45em;
+		background: #fff;
+		border: 1px solid #dfe3da;
+		font-size: 1em;
+	}
+	.wb-row-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.6em;
+	}
+	.wb-row-head strong {
+		font-size: 0.66em;
+		color: var(--navy);
+	}
+	.wb-row-head code {
+		font-size: 0.5em;
+	}
+	.wb-row-purpose {
+		font-size: 0.6em;
+		color: var(--muted);
 	}
 	.workbook-callout {
-		margin-top: 0.55em;
+		margin-top: 0.65em;
 		padding: 0.55em 0.85em;
-		font-size: 0.65em;
+		font-size: 0.62em;
+	}
+	@media (max-width: 800px) {
+		.workbook-layout {
+			grid-template-columns: 1fr;
+		}
+		.wb-tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: none;
+		}
+		.wb-rows {
+			grid-template-rows: none;
+		}
+		.wb-row-head {
+			flex-direction: column;
+			align-items: flex-start;
+		}
 	}
 </style>

@@ -7,14 +7,28 @@ interface Props {
 	label: string;
 	description?: string;
 	heading?: string;
+	section?: string;
 	presenter?: string;
 }
 
-const { id, definition, label, description = label, heading, presenter } = Astro.props;
+const {
+	id,
+	definition,
+	label,
+	description = label,
+	heading,
+	section,
+	presenter,
+} = Astro.props;
 ---
 
 <section class:list={["slide", "diagram-slide", { "with-heading": Boolean(heading) }]} aria-label={label}>
-	{heading && <h1>{heading}</h1>}
+	{heading && (
+		<header class="diagram-header">
+			{section && <p class="eyebrow">{section}</p>}
+			<h1>{heading}</h1>
+		</header>
+	)}
 	<div id={id} class="mermaid-diagram" data-definition={definition} role="img" aria-label={description} aria-busy="true">
 		Rendering diagram...
 	</div>
@@ -62,7 +76,7 @@ const { id, definition, label, description = label, heading, presenter } = Astro
 
 <style>
 	.diagram-slide {
-		padding: 1.5%;
+		padding: 2.4% 3.2% 3.4%;
 	}
 	.diagram-slide:not([hidden]) {
 		display: grid;
@@ -70,10 +84,19 @@ const { id, definition, label, description = label, heading, presenter } = Astro
 	}
 	.diagram-slide.with-heading {
 		grid-template-rows: auto minmax(0, 1fr);
-		gap: 0.6em;
+		gap: 0.5em;
 	}
-	.diagram-slide h1 {
-		margin: 0.2em 0.25em 0;
+	.diagram-slide > .diagram-header {
+		border-bottom: 1px solid var(--rule);
+		padding-bottom: 0.45em;
+		margin-bottom: 0;
+	}
+	.diagram-header .eyebrow {
+		margin-bottom: 0.35em;
+	}
+	.diagram-header h1 {
+		font-size: 2em;
+		margin: 0;
 	}
 	.mermaid-diagram {
 		min-width: 0;
