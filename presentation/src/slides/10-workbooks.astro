@@ -3,19 +3,93 @@ import Slide from "../components/Slide.astro";
 ---
 
 <Slide presenter={Astro.props.presenter} title="Workbooks." section="11 / Observability">
-	<p class="lead">[Placeholder] One Terraform-managed Azure Monitor workbook per environment, built from Log Analytics data.</p>
-	<div class="columns">
+	<div class="workbook-params" aria-label="Workbook filter parameters">
+		<span class="param-pill"><span class="param-key">TimeRange</span> 4h default</span>
+		<span class="param-pill"><span class="param-key">Apps</span> Frontend + Backend</span>
+		<span class="param-pill"><span class="param-key">Source</span> Log Analytics + App Insights</span>
+		<span class="param-pill param-pill--iac"><span class="param-key">IaC</span> observability.json.tftpl</span>
+	</div>
+	<div class="columns workbook-cols">
 		<div class="card">
-			<h2>Health at a glance</h2>
-			<ul><li>Request traffic and 4xx errors</li><li>CPU usage and replicas</li><li>Container restarts</li><li>Availability test results</li></ul>
+			<h2>Live metrics (5 panels)</h2>
+			<ul>
+				<li><strong>Request Traffic</strong> &amp; <strong>Request Errors (4xx)</strong> filtered by status code</li>
+				<li><strong>CPU usage</strong> (<code>UsageNanoCores</code>) alongside active <strong>Replicas</strong></li>
+				<li><strong>Container restarts</strong> (<code>RestartCount</code>) to catch crash loops early</li>
+				<li>Multi-select lets us compare frontend and backend side by side</li>
+			</ul>
 		</div>
 		<div class="card">
-			<h2>Diagnosis</h2>
-			<ul><li>Recent application errors</li><li>Recent system logs</li><li>[Placeholder: screenshot of the workbook]</li></ul>
+			<h2>KQL diagnosis (3 tables)</h2>
+			<ul>
+				<li><strong>Application errors</strong> (<code>ContainerAppConsoleLogs_CL</code>) — filters <code>stderr</code> &amp; 4xx/5xx while excluding noisy Postgres sidecar logs</li>
+				<li><strong>System logs</strong> (<code>ContainerAppSystemLogs_CL</code>) — revision &amp; lifecycle events</li>
+				<li><strong>Availability Results</strong> (<code>availabilityResults</code>) — <code>/health</code> status &amp; latency</li>
+			</ul>
 		</div>
 	</div>
+	<p class="callout workbook-callout">Provisioned via <code>azurerm_application_insights_workbook</code> so dev and prod share the exact same operational dashboard with zero manual portal setup.</p>
 	<Fragment slot="notes">
-		<p>Suggested time: 60 seconds. Presenter: TBC.</p>
-		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. Replace the placeholder with a sanitised screenshot and explain which question each panel answers.</p>
+		<p>Suggested time: 60 seconds. Presenter: Karen.</p>
+		<p>Evidence: backend/my-infrastructure/main.tf (azurerm_application_insights_workbook) and workbooks/observability.json.tftpl. Walk through the top filter pills (TimeRange, Frontend + Backend Container Apps, Log Analytics workspace), then explain how the 5 metric panels spot issues at a glance and the 3 KQL tables let us drill straight into root cause (application errors, system revision logs, and /health availability results).</p>
 	</Fragment>
 </Slide>
+
+<style>
+	.workbook-params {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4em;
+		margin-bottom: 0.45em;
+	}
+	.param-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35em;
+		padding: 0.25em 0.6em;
+		border-radius: 999px;
+		background: #f2f4fa;
+		border: 1px solid #d5dceb;
+		color: var(--ink);
+		font-size: 0.54em;
+		font-weight: 600;
+	}
+	.param-pill--iac {
+		background: #eef5eb;
+		border-color: #cce0c2;
+		color: var(--lime-dark);
+	}
+	.param-key {
+		color: var(--navy);
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		font-size: 0.88em;
+	}
+	.param-pill--iac .param-key {
+		color: var(--lime-dark);
+	}
+	.workbook-cols {
+		margin: 0.35em 0;
+	}
+	.workbook-cols .card {
+		padding: 0.72em 0.88em;
+	}
+	.workbook-cols h2 {
+		margin-bottom: 0.48em;
+		font-size: 0.9em;
+	}
+	.workbook-cols li {
+		font-size: 0.74em;
+		line-height: 1.36;
+		margin-bottom: 0.32em;
+	}
+	.workbook-cols li:last-child {
+		margin-bottom: 0;
+	}
+	.workbook-callout {
+		margin-top: 0.55em;
+		padding: 0.55em 0.85em;
+		font-size: 0.65em;
+	}
+</style>
