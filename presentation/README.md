@@ -92,7 +92,7 @@ boxes. Complete the following with verified team details:
    the pipeline video (slide 9). Demo slides use
    [DemoSlide.astro](src/components/DemoSlide.astro) and are intentionally empty.
 4. The WAF review (slide 13) shows
-   [sed-waf-performance.png](src/assets/sed-waf-performance.png); replace the
+   [sed-waf-performance.png](public/sed-waf-performance.png); replace the
    file to update it.
 
 The technical slides were based on the sibling backend's
