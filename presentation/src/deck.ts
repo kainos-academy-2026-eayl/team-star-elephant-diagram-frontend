@@ -14,6 +14,7 @@ import WafReview from "./slides/12-waf-review.astro";
 import Reflections from "./slides/13-reflections.astro";
 import AiAssistance from "./slides/14-ai-assistance.astro";
 import KeyTakeaways from "./slides/15-key-takeaways.astro";
+import ThankYou from "./slides/16-thank-you.astro";
 
 export const slides = [
 	{ title: "Introduction", component: Cover, presenter: "Rose" },
@@ -62,6 +63,7 @@ export const slides = [
 		component: Reflections,
 		presenter: "Karen",
 	},
-	{ title: "How AI assisted us", component: AiAssistance, presenter: "Dáire" },
+	{ title: "AI & testing", component: AiAssistance, presenter: "Dáire" },
 	{ title: "3 key takeaways", component: KeyTakeaways, presenter: "Dáire" },
+	{ title: "Thank you", component: ThankYou, presenter: "Dáire" },
 ];

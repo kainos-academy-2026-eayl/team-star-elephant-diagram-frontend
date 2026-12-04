@@ -1,0 +1,118 @@
+---
+import Presenter from "../components/Presenter.astro";
+
+const { presenter } = Astro.props;
+const ribbons = Array.from({ length: 28 }, (_, index) => {
+	const offset = index * 6;
+	return `M ${650 + offset} 790 C ${550 + offset} ${420 + offset}, ${1040 - offset} ${670 - offset}, ${1010 + offset} ${180 - offset} S ${1180 + offset} ${60 + offset}, ${1440 + offset} 580`;
+});
+---
+
+<section class="slide thank-you-slide" aria-label="Thank you">
+	<svg class="thank-you-art" viewBox="0 0 1360 765" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+		{ribbons.map((path, index) => (
+			<path d={path} fill="none" stroke="white" stroke-width={index % 7 === 0 ? 2 : 0.8} opacity={index % 7 === 0 ? 0.32 : 0.12} />
+		))}
+	</svg>
+	<header class="thank-you-brand">kainos<span class="thank-you-brand-divider" aria-hidden="true"></span><span class="thank-you-academy">Technologist<br />Academy</span></header>
+	<div class="thank-you-center">
+		<h1>Thank you.</h1>
+		<p class="thank-you-sub">Any questions?</p>
+	</div>
+	<div class="thank-you-details">
+		<p class="thank-you-team">Team Star Elephant Diagram</p>
+		<p class="thank-you-members">Rose Aby, Adam Downie, Karen O’Rourke, Dáire Litter</p>
+	</div>
+	<Presenter name={presenter} />
+	<aside class="speaker-notes" aria-label="Speaker notes" hidden>
+		<p>Presenter: Dáire. Open the floor for 5 minutes of questions.</p>
+	</aside>
+</section>
+
+<style>
+	.thank-you-slide {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		padding: 5.5%;
+		color: #fff;
+		background: linear-gradient(122deg, #283583 10%, #304575 47%, #3c674e 77%, #3c6428 100%);
+		border-top-color: #8bd16a;
+	}
+	.thank-you-slide:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+	.thank-you-art {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+	}
+	.thank-you-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.65em;
+		font-size: 2.25em;
+		font-weight: 400;
+		letter-spacing: -0.055em;
+	}
+	.thank-you-brand-divider {
+		width: 1px;
+		height: 0.85em;
+		background: #ffffff80;
+	}
+	.thank-you-academy {
+		font-size: 0.28em;
+		line-height: 1.35;
+		letter-spacing: 0.06em;
+	}
+	.thank-you-center {
+		margin: 0.5em 0;
+	}
+	.thank-you-slide h1 {
+		color: #fff;
+		font-size: 3.4em;
+		font-weight: 600;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		max-width: none;
+		margin: 0;
+	}
+	.thank-you-sub {
+		color: #d7f0c9;
+		font-size: 1.35em;
+		margin: 0.45em 0 0;
+	}
+	.thank-you-team {
+		font-size: 1.12em;
+		margin: 0 0 0.4em;
+	}
+	.thank-you-members {
+		font-size: 0.93em;
+		margin: 0;
+	}
+	.thank-you-details {
+		border-left: 2px solid #8bd16a;
+		padding-left: 0.85em;
+	}
+	.thank-you-slide :global(.presenter-tag) {
+		color: #ffffffb8;
+	}
+	@media (max-width: 800px) {
+		.thank-you-slide h1 {
+			font-size: 2.3em;
+		}
+		.thank-you-brand {
+			font-size: 1.8em;
+		}
+	}
+	@media print {
+		.thank-you-slide {
+			print-color-adjust: exact;
+			-webkit-print-color-adjust: exact;
+		}
+	}
+</style>

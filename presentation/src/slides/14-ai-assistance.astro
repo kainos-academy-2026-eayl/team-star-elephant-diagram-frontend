@@ -2,14 +2,37 @@
 import Slide from "../components/Slide.astro";
 ---
 
-<Slide presenter={Astro.props.presenter} title="How AI assisted us." section="15 / AI">
+<Slide presenter={Astro.props.presenter} title="AI & testing." section="15 / AI & testing">
 	<div class="cards">
-		<div class="card"><h2>[Placeholder] Building</h2><p>Where AI sped up writing code, Terraform or workflows.</p></div>
-		<div class="card"><h2>[Placeholder] Reviewing</h2><p>How AI reviews and checks fitted into our process.</p></div>
-		<div class="card"><h2>[Placeholder] Limits</h2><p>Where AI got it wrong and how we verified its output.</p></div>
+		<div class="card">
+			<h2>AI in building &amp; IaC</h2>
+			<ul>
+				<li>Scaffolded Terraform modules, Dockerfiles &amp; GitHub Actions</li>
+				<li>Accelerated frontend UI, API routes &amp; boilerplate</li>
+				<li>Freed time to focus on architecture &amp; cloud integration</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h2>Automated testing</h2>
+			<ul>
+				<li>Frontend: <code>Vitest</code> &amp; <code>Supertest</code> route/unit tests</li>
+				<li>Backend: Node test runner (<code>node --test</code>)</li>
+				<li>End-to-end: <code>Playwright</code> test harness</li>
+				<li><code>Biome</code> lint &amp; format gated in CI on every PR</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h2>Limits &amp; verification</h2>
+			<ul>
+				<li>Occasionally guessed Azure config or outdated APIs</li>
+				<li>Every Terraform plan &amp; workflow still reviewed by hand</li>
+				<li>Real runs in CI &amp; Azure remained the source of truth</li>
+			</ul>
+		</div>
 	</div>
+	<p class="callout">AI multiplied our pace on boilerplate, while automated tests and real cloud runs kept every change trustworthy.</p>
 	<Fragment slot="notes">
-		<p>Suggested time: 60 seconds. Presenter: TBC.</p>
-		<p>Replace placeholders with one concrete example per card.</p>
+		<p>Suggested time: 60 seconds. Presenter: Dáire.</p>
+		<p>Highlight how AI accelerated boilerplate (Terraform, workflows, UI/API code) while automated testing (Vitest/Supertest, Node tests, Playwright E2E, Biome) and real Azure runs caught wrong assumptions before they hit prod.</p>
 	</Fragment>
 </Slide>

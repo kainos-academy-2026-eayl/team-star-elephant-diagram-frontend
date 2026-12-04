@@ -50,6 +50,11 @@ function render(): void {
 
 	for (const [slideIndex, slide] of slides.entries()) {
 		slide.hidden = slideIndex !== index;
+		if (slide.hidden) {
+			for (const video of slide.querySelectorAll("video")) {
+				video.pause();
+			}
+		}
 		for (const element of slide.querySelectorAll<HTMLElement>(
 			"[data-fragment]",
 		)) {
@@ -144,7 +149,7 @@ document.addEventListener("keydown", (event) => {
 		event.metaKey ||
 		(event.target instanceof HTMLElement &&
 			event.target.closest(
-				"button, a, input, select, textarea, [contenteditable]",
+				"button, a, input, select, textarea, video, [contenteditable]",
 			))
 	)
 		return;

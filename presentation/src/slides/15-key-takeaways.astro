@@ -4,13 +4,25 @@ import Slide from "../components/Slide.astro";
 
 <Slide presenter={Astro.props.presenter} title="3 key takeaways." section="16 / Summary">
 	<div class="cards">
-		<div class="card"><span class="number">01</span><h2>[Placeholder] Takeaway one</h2><p>One sentence supporting it.</p></div>
-		<div class="card"><span class="number">02</span><h2>[Placeholder] Takeaway two</h2><p>One sentence supporting it.</p></div>
-		<div class="card"><span class="number">03</span><h2>[Placeholder] Takeaway three</h2><p>One sentence supporting it.</p></div>
+		<div class="card">
+			<span class="number">01</span>
+			<h2>Automate early, verify everything</h2>
+			<p>Terraform, CI checks, and automated tests make deployments repeatable—and catch drift before it reaches prod.</p>
+		</div>
+		<div class="card">
+			<span class="number">02</span>
+			<h2>Security by design</h2>
+			<p>OIDC federated identity, least-privilege roles, and gated environments remove stored secrets and manual mistakes.</p>
+		</div>
+		<div class="card">
+			<span class="number">03</span>
+			<h2>Observe &amp; iterate</h2>
+			<p>Workbooks, alerts, and the WAF review surfaced clear next steps—like durable storage, scaling, and tighter promotion.</p>
+		</div>
 	</div>
-	<p class="closing">Thank you. Questions?</p>
+	<p class="callout">From local code to a live, observable Azure deployment—with a clear roadmap to harden production next.</p>
 	<Fragment slot="notes">
-		<p>Suggested time: 45 seconds, then 5 minutes for questions. Presenter: TBC.</p>
-		<p>Be ready to discuss database persistence, state isolation, OIDC trust and production approval settings honestly.</p>
+		<p>Suggested time: 45 seconds. Presenter: Dáire.</p>
+		<p>Wrap up with these three takeaways, then advance to the Thank You slide for Q&amp;A. Be ready to discuss database persistence, state isolation, OIDC trust, and production approval settings honestly.</p>
 	</Fragment>
 </Slide>
