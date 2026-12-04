@@ -6,11 +6,11 @@ import Slide from "../components/Slide.astro";
 	<div class="quality-strip" aria-label="Automated quality flow">
 		<span class="stage"><span class="stage-dot"></span>AI-assisted code &amp; IaC</span>
 		<span class="stage-arrow" aria-hidden="true"></span>
-		<span class="stage"><span class="stage-dot"></span>Biome lint &amp; format</span>
+		<span class="stage"><span class="stage-dot"></span>Biome &amp; CI checks</span>
 		<span class="stage-arrow" aria-hidden="true"></span>
-		<span class="stage"><span class="stage-dot"></span>Vitest &amp; Node tests</span>
+		<span class="stage"><span class="stage-dot"></span>AI + Playwright skill</span>
 		<span class="stage-arrow" aria-hidden="true"></span>
-		<span class="stage stage-accent"><span class="stage-dot"></span>Playwright E2E &amp; Azure</span>
+		<span class="stage stage-accent"><span class="stage-dot"></span>Workbook error review</span>
 	</div>
 	<div class="cards ai-cards">
 		<div class="card ai-card ai-card--navy">
@@ -37,13 +37,13 @@ import Slide from "../components/Slide.astro";
 						<path d="M9 12l2 2 4-4" />
 					</svg>
 				</span>
-				<h2>Automated testing</h2>
+				<h2>AI-driven testing</h2>
 			</div>
 			<ul>
-				<li>Frontend: <code>Vitest</code> &amp; <code>Supertest</code> route/unit tests</li>
-				<li>Backend: Node test runner (<code>node --test</code>)</li>
-				<li>End-to-end: <code>Playwright</code> test harness</li>
-				<li><code>Biome</code> lint &amp; format gated in CI on every PR</li>
+				<li>Used AI to write and run checks across the app</li>
+				<li>Used an AI skill with <code>Playwright</code> to test the live site end-to-end</li>
+				<li>Reviewed triggered errors, logs &amp; metrics in the Azure workbook</li>
+				<li><code>Biome</code> lint &amp; CI checks gated every PR</li>
 			</ul>
 		</div>
 		<div class="card ai-card ai-card--teal">
@@ -67,7 +67,7 @@ import Slide from "../components/Slide.astro";
 	<p class="callout ai-callout">AI multiplied our pace on boilerplate, while automated tests and real cloud runs kept every change trustworthy.</p>
 	<Fragment slot="notes">
 		<p>Suggested time: 60 seconds. Presenter: Dáire.</p>
-		<p>Highlight how AI accelerated boilerplate (Terraform, workflows, UI/API code) while automated testing (Vitest/Supertest, Node tests, Playwright E2E, Biome) and real Azure runs caught wrong assumptions before they hit prod.</p>
+		<p>Highlight how AI accelerated boilerplate (Terraform, workflows, UI/API code) and how we used an AI skill with Playwright to test the live site and review triggered errors and logs directly in the Azure workbook, while human review and real cloud runs caught wrong assumptions before they hit prod.</p>
 	</Fragment>
 </Slide>
 
