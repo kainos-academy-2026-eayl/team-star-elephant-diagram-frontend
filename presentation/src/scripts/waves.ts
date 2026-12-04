@@ -5,7 +5,14 @@ interface WaveInstance {
 	slide: HTMLElement;
 	kind: WaveKind;
 	strands: SVGPathElement[][];
+	baseStrokes: string[];
+	baseOpacities: number[];
+	baseWidths: number[];
+	energy: Float32Array;
 }
+
+const HERO_CHORD = ["#a5f282", "#7be0c3", "#9cc2ff", "#d7f5c6"];
+const CORNER_CHORD = ["#283583", "#2f6b57", "#61a83f", "#3a6ea5"];
 
 function buildHeroPath(
 	index: number,
@@ -69,7 +76,25 @@ export function initInteractiveWaves(): void {
 			.sort((a, b) => a[0] - b[0])
 			.map(([, group]) => group);
 		if (strands.length > 0) {
-			instances.push({ svg, slide, kind, strands });
+			const baseStrokes = strands.map(
+				(g) => g[0]?.getAttribute("stroke") ?? "#ffffff",
+			);
+			const baseOpacities = strands.map((g) =>
+				Number(g[0]?.getAttribute("opacity") ?? 0.15),
+			);
+			const baseWidths = strands.map((g) =>
+				Number(g[0]?.getAttribute("stroke-width") ?? 1),
+			);
+			instances.push({
+				svg,
+				slide,
+				kind,
+				strands,
+				baseStrokes,
+				baseOpacities,
+				baseWidths,
+				energy: new Float32Array(strands.length),
+			});
 		}
 	}
 	if (instances.length === 0) return;
@@ -145,14 +170,27 @@ export function initInteractiveWaves(): void {
 			const twoSigmaSq = 2 * radius * radius;
 			const pushStrength = isHero ? 88 : 64;
 
+			const palette = isHero ? HERO_CHORD : CORNER_CHORD;
+			const pointerSpeed = Math.hypot(vx, vy);
+
 			for (let i = 0; i < current.strands.length; i++) {
-				const wave = Math.sin(t * 1.15 - i * 0.15);
 				const sx = isHero ? 980 + i * 5 : 1120 + i * 5;
 				const sy = isHero ? 390 - i * 3 : 140 + i * 4.5;
 				const diffX = sx - mx;
 				const diffY = sy - my;
 				const distSq = diffX * diffX + diffY * diffY;
 				const falloff = Math.exp(-distSq / twoSigmaSq) * active;
+
+				// Pluck energy: spikes when the cursor sweeps across a strand, then rings out.
+				const pluck = falloff * Math.min(1, pointerSpeed * 0.045);
+				const nextEnergy = Math.min(
+					1,
+					Math.max(current.energy[i] ?? 0, pluck) * 0.945,
+				);
+				current.energy[i] = nextEnergy < 0.008 ? 0 : nextEnergy;
+
+				const vib = Math.sin(t * 20 - i * 0.9) * nextEnergy * 0.24;
+				const wave = Math.sin(t * 1.15 - i * 0.15) + vib;
 				const dist = Math.sqrt(distSq) || 1;
 				const dx =
 					(diffX / dist) * pushStrength * falloff + vx * 1.35 * falloff;
@@ -165,6 +203,36 @@ export function initInteractiveWaves(): void {
 
 				const group = current.strands[i];
 				if (group) {
+					const basePath = group[0];
+					if (basePath) {
+						if (nextEnergy > 0.04) {
+							const chordColour =
+								palette[i % palette.length] ?? current.baseStrokes[i] ?? "#fff";
+							const boost = isHero ? 0.55 : 0.34;
+							basePath.setAttribute("stroke", chordColour);
+							basePath.setAttribute(
+								"opacity",
+								Math.min(
+									0.85,
+									(current.baseOpacities[i] ?? 0.13) + nextEnergy * boost,
+								).toFixed(2),
+							);
+							basePath.setAttribute(
+								"stroke-width",
+								((current.baseWidths[i] ?? 1) + nextEnergy * 1.15).toFixed(2),
+							);
+						} else {
+							basePath.setAttribute("stroke", current.baseStrokes[i] ?? "#fff");
+							basePath.setAttribute(
+								"opacity",
+								String(current.baseOpacities[i] ?? 0.13),
+							);
+							basePath.setAttribute(
+								"stroke-width",
+								String(current.baseWidths[i] ?? 1),
+							);
+						}
+					}
 					for (const path of group) {
 						path.setAttribute("d", d);
 					}
