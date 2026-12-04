@@ -106,10 +106,34 @@ function move(direction: 1 | -1): void {
 	}
 }
 
+type FullscreenDoc = Document & {
+	webkitFullscreenElement?: Element | null;
+	webkitExitFullscreen?: () => Promise<void> | void;
+};
+type FullscreenEl = HTMLElement & {
+	webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+function currentFullscreenElement(): Element | null {
+	return (
+		document.fullscreenElement ??
+		(document as FullscreenDoc).webkitFullscreenElement ??
+		null
+	);
+}
+
 async function fullscreen(): Promise<void> {
 	try {
-		if (document.fullscreenElement) await document.exitFullscreen();
-		else await document.documentElement.requestFullscreen();
+		const doc = document as FullscreenDoc;
+		const root = document.documentElement as FullscreenEl;
+		if (currentFullscreenElement()) {
+			if (document.exitFullscreen) await document.exitFullscreen();
+			else await doc.webkitExitFullscreen?.();
+		} else if (root.requestFullscreen) {
+			await root.requestFullscreen();
+		} else if (root.webkitRequestFullscreen) {
+			await root.webkitRequestFullscreen();
+		}
 	} catch (error) {
 		if (status)
 			status.textContent = `Fullscreen could not be opened: ${error instanceof Error ? error.message : String(error)}. Use your browser's fullscreen command instead.`;
@@ -136,12 +160,15 @@ document.querySelector("#reset-timer")?.addEventListener("click", () => {
 	updateTimer();
 });
 window.addEventListener("hashchange", render);
-document.addEventListener("fullscreenchange", () => {
+function syncFullscreenClass(): void {
+	const fsEl = currentFullscreenElement();
 	document.body.classList.toggle(
 		"is-fullscreen",
-		Boolean(document.fullscreenElement),
+		fsEl === document.documentElement,
 	);
-});
+}
+document.addEventListener("fullscreenchange", syncFullscreenClass);
+document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
 document.addEventListener("keydown", (event) => {
 	if (
 		event.altKey ||

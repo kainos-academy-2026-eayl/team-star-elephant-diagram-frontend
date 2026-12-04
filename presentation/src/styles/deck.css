@@ -556,15 +556,27 @@ progress::-moz-progress-bar {
 .pipeline-stages .steps strong {
 	color: var(--navy);
 }
+@media (min-width: 900px) {
+	.enhanced:not(.presenter):not(.is-fullscreen) .workspace {
+		width: min(100%, calc((100dvh - 225px) * 16 / 9 + 4rem));
+	}
+}
+.is-fullscreen:not(.presenter) {
+	overflow: hidden;
+	background: var(--navy);
+}
 .is-fullscreen:not(.presenter) .toolbar,
 .is-fullscreen:not(.presenter) .navigation,
-.is-fullscreen:not(.presenter) .keyboard-hint {
+.is-fullscreen:not(.presenter) .keyboard-hint,
+.is-fullscreen:not(.presenter) #status:empty {
 	display: none;
 }
 .is-fullscreen:not(.presenter) .workspace {
-	padding: 0;
-	max-width: none;
+	width: 100vw;
 	height: 100dvh;
+	max-width: none;
+	margin: 0;
+	padding: 0;
 	display: grid;
 	place-items: center;
 	background: var(--navy);
@@ -575,11 +587,7 @@ progress::-moz-progress-bar {
 .is-fullscreen:not(.presenter) .slide {
 	border: none;
 	border-radius: 0;
-}
-@media (min-width: 900px) {
-	.enhanced:not(.presenter) .workspace {
-		width: min(100%, calc((100dvh - 225px) * 16 / 9 + 4rem));
-	}
+	box-shadow: none;
 }
 @media (max-width: 800px) {
 	.toolbar,
