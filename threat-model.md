@@ -1,0 +1,13 @@
+# Threat Model
+
+| ID | STRIDE Category | Element | Threat | Risk | Mitigation |
+|----|----------------|---------|---------|------|------------|
+| S1 | Spoofing | Login Flow | Credential stuffing using leaked or compromised passwords. | High | - Enforce Multi-Factor Authentication (MFA).<br>- Implement rate limiting on authentication endpoints.<br>- Block known breached passwords during password creation and reset flows. |
+| T1 | Tampering | Requests Between Frontend and Backend | Interception and modification of requests between the frontend and backend.<br><br>SQL injection attacks or submission of malformed payloads. | High | - Restrict backend API access to services running within the application environment only.<br>- Validate all incoming requests against a defined schema.<br>- Use parameterised Prisma queries exclusively. |
+| T2 | Tampering | User Interactions with Frontend | Cross-Site Scripting (XSS).<br><br>Clickjacking attacks. | High | - Apply a strict Content Security Policy (CSP) through HTTP response headers.<br>- Implement clickjacking protections such as `X-Frame-Options` or CSP `frame-ancestors`. |
+| R1 | Repudiation | Analytics Workbook | Logs relating to system changes are deleted, modified, or missing, preventing traceability. | Medium | - Enforce Role-Based Access Control (RBAC).<br>- Maintain immutable audit trails and activity logs. |
+| I1 | Information Disclosure | PostgreSQL Database | Password hashes exposed.<br><br>Personally Identifiable Information (PII) exposed. | High | - Apply the principle of least privilege to database access.<br>- Use Azure Managed Identities instead of stored credentials. |
+| I2 | Information Disclosure | Azure Key Vault | Environment secrets or application credentials exposed. | High | - Apply the principle of least privilege for Key Vault access.<br>- Use Azure Managed Identities instead of stored credentials.<br>- Redact secrets from application logs. |
+| D1 | Denial of Service | Frontend Requests to Backend | Excessive requests overwhelm endpoints, resulting in service degradation or outage. | Medium | - Enforce request rate limiting.<br>- Enable Azure DDoS Protection. |
+| E1 | Elevation of Privilege | Frontend Requests to Backend | A customer gains access to `/admin` endpoints or administrative functionality. | High | - Use JWTs to validate and authenticate sessions.<br>- Enforce Role-Based Access Control (RBAC) on protected endpoints. |
+| E2 | Elevation of Privilege | Frontend Requests to Backend | Insecure Direct Object Reference (IDOR) through manipulation of URL parameters or resource identifiers. | Medium | - Enforce RBAC on every request.<br>- Perform resource ownership checks before granting access to data or actions. |
