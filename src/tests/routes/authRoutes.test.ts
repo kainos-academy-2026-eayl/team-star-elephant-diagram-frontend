@@ -240,6 +240,24 @@ describe("createAuthRoutes", () => {
 			expect((await request(app).post("/forgot-password")).status).toBe(200);
 		});
 
+		it("returns 429 after 10 attempts shared across forgot-password and reset-password", async () => {
+			const paths = ["/forgot-password", "/reset-password"];
+			for (let i = 0; i < 10; i++) {
+				const response = await request(app).post(
+					paths[i % 2] ?? "/forgot-password",
+				);
+				expect(response.status).toBe(200);
+			}
+
+			const blocked = await request(app).post("/reset-password");
+
+			expect(blocked.status).toBe(429);
+			expect(
+				stub.postForgotPassword.mock.calls.length +
+					stub.postResetPassword.mock.calls.length,
+			).toBe(10);
+		});
+
 		it("keeps a separate limit per router instance", async () => {
 			for (let i = 0; i < 10; i++) {
 				await request(app).post("/login");
