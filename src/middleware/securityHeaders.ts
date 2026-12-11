@@ -13,12 +13,16 @@ export const CONTENT_SECURITY_POLICY = [
 	"frame-ancestors 'none'",
 ].join("; ");
 
+export const PERMISSIONS_POLICY =
+	"camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+
 export function securityHeaders(
 	_req: Request,
 	res: Response,
 	next: NextFunction,
 ): void {
 	res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+	res.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
 	res.setHeader("X-Frame-Options", "DENY");
 	res.setHeader("X-Content-Type-Options", "nosniff");
 	res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
