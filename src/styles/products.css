@@ -242,7 +242,7 @@
 }
 
 @supports (animation-timeline: --t) and (timeline-scope: --t) {
-	.range-field {
+	.range-field--ready {
 		timeline-scope: --thumb-a, --thumb-b;
 		animation:
 			range-a linear both,
@@ -262,15 +262,15 @@
 		);
 	}
 
-	.range__input--a::-webkit-slider-thumb {
+	.range-field--ready .range__input--a::-webkit-slider-thumb {
 		view-timeline: --thumb-a inline;
 	}
 
-	.range__input--b::-webkit-slider-thumb {
+	.range-field--ready .range__input--b::-webkit-slider-thumb {
 		view-timeline: --thumb-b inline;
 	}
 
-	.range-field .range__track {
+	.range-field--ready .range__track {
 		background: linear-gradient(
 			to right,
 			var(--sed-line) 0 var(--from),
@@ -279,16 +279,16 @@
 		);
 	}
 
-	.range__value {
+	.range-field--ready .range__value {
 		font-size: 0;
 	}
 
-	.range__value::after {
+	.range-field--ready .range__value::after {
 		content: "£" counter(lo);
 		font-size: 0.95rem;
 	}
 
-	.range__value--hi::after {
+	.range-field--ready .range__value--hi::after {
 		content: "£" counter(hi);
 	}
 }

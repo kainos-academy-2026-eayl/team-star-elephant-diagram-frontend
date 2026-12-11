@@ -61,4 +61,36 @@ describe("securityHeaders middleware", () => {
 		);
 		expect(notFoundRes.headers["x-frame-options"]).toBe("DENY");
 	});
+
+	it("serves extracted payment and catalogue assets without inline scripts or styles", async () => {
+		const [paymentPage, paymentCss, paymentJs, catalogueRangeJs] =
+			await Promise.all([
+				request(app).get("/payment_gateway"),
+				request(app).get("/payment.css"),
+				request(app).get("/payment-gateway.js"),
+				request(app).get("/catalogue-range.js"),
+			]);
+
+		expect(paymentPage.status).toBe(401);
+		expect(paymentPage.headers["content-security-policy"]).toBe(
+			CONTENT_SECURITY_POLICY,
+		);
+		expect(paymentPage.text).toContain(
+			'<link rel="stylesheet" href="/payment.css" />',
+		);
+		expect(paymentPage.text).toContain(
+			'<script src="/payment-gateway.js" defer></script>',
+		);
+		expect(paymentPage.text).not.toMatch(/<style\b/i);
+		expect(paymentPage.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
+		expect(paymentPage.text).not.toMatch(/\sstyle="/i);
+
+		for (const asset of [paymentCss, paymentJs, catalogueRangeJs]) {
+			expect(asset.status).toBe(200);
+			expect(asset.headers["content-security-policy"]).toBe(
+				CONTENT_SECURITY_POLICY,
+			);
+			expect(asset.headers["x-frame-options"]).toBe("DENY");
+		}
+	});
 });
