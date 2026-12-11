@@ -203,6 +203,11 @@ the backend's `POST /basket`, relays the `basketId` cookie, and redirects to
 
 API calls run on the frontend server, not in the browser, so CORS is not needed.
 Backend requests time out after five seconds and show an unavailable message.
+Every response, including static files and errors, includes a `Permissions-Policy`
+that disables camera, microphone, geolocation, Payment Request API, and USB
+access. The frontend does not use these browser capabilities; payment is
+submitted through a regular HTML form. Other browser features keep their
+standard browser defaults.
 Customer login is at `/login`, staff login at `/admin/login`. The frontend
 stores access and refresh credentials in Secure, HttpOnly, SameSite=Strict
 cookies, preserves refresh expiry, and sends access tokens to the backend in
