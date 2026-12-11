@@ -17,40 +17,57 @@ if (
 	cityInput &&
 	postcodeInput
 ) {
+	const requiredInputs = [
+		fullNameInput,
+		addressLine1Input,
+		cityInput,
+		postcodeInput,
+	];
+
+	const applyAddressOption = (option, { clearNewAddress = false } = {}) => {
+		const useSaved = option !== "new";
+
+		for (const btn of addressButtons) {
+			const isSelected =
+				btn.getAttribute("data-address-option") ===
+				(useSaved ? "saved" : "new");
+			btn.classList.toggle("active", isSelected);
+			btn.setAttribute("aria-pressed", String(isSelected));
+		}
+
+		useExistingInput.value = useSaved ? "true" : "false";
+		newAddressForm.classList.toggle("active", !useSaved);
+
+		for (const input of requiredInputs) {
+			if (useSaved) {
+				input.removeAttribute("required");
+			} else {
+				input.setAttribute("required", "");
+			}
+		}
+
+		if (useSaved && clearNewAddress) {
+			fullNameInput.value = "";
+			addressLine1Input.value = "";
+			addressLine2Input.value = "";
+			cityInput.value = "";
+			postcodeInput.value = "";
+		}
+	};
+
+	const syncFromFormState = () => {
+		applyAddressOption(useExistingInput.value === "false" ? "new" : "saved");
+	};
+
 	for (const button of addressButtons) {
 		button.addEventListener("click", (e) => {
 			e.preventDefault();
-
-			const option = button.getAttribute("data-address-option");
-
-			for (const btn of addressButtons) {
-				btn.classList.remove("active");
-			}
-			button.classList.add("active");
-
-			if (option === "saved") {
-				useExistingInput.value = "true";
-				newAddressForm.classList.remove("active");
-
-				fullNameInput.removeAttribute("required");
-				addressLine1Input.removeAttribute("required");
-				cityInput.removeAttribute("required");
-				postcodeInput.removeAttribute("required");
-
-				fullNameInput.value = "";
-				addressLine1Input.value = "";
-				addressLine2Input.value = "";
-				cityInput.value = "";
-				postcodeInput.value = "";
-			} else {
-				useExistingInput.value = "false";
-				newAddressForm.classList.add("active");
-
-				fullNameInput.setAttribute("required", "");
-				addressLine1Input.setAttribute("required", "");
-				cityInput.setAttribute("required", "");
-				postcodeInput.setAttribute("required", "");
-			}
+			applyAddressOption(button.getAttribute("data-address-option"), {
+				clearNewAddress: true,
+			});
 		});
 	}
+
+	syncFromFormState();
+	window.addEventListener("pageshow", syncFromFormState);
 }

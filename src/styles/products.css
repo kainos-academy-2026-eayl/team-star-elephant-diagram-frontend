@@ -136,9 +136,9 @@
 	border-radius: 3px;
 	background: linear-gradient(
 		to right,
-		var(--sed-line) 0 var(--lo),
-		var(--sed-purple) var(--lo) var(--hi),
-		var(--sed-line) var(--hi) 100%
+		var(--sed-line) 0 var(--lo, 0%),
+		var(--sed-purple) var(--lo, 0%) var(--hi, 100%),
+		var(--sed-line) var(--hi, 100%) 100%
 	);
 	transform: translateY(-50%);
 }
