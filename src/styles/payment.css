@@ -1,0 +1,56 @@
+.address-selector {
+	display: flex;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+	flex-wrap: wrap;
+}
+
+.address-button {
+	flex: 1;
+	min-width: 150px;
+	padding: 0.75rem 1rem;
+	border: 2px solid #ccc;
+	background: white;
+	cursor: pointer;
+	border-radius: 4px;
+	font-size: 1rem;
+	transition: all 0.2s ease;
+}
+
+.address-button:hover {
+	border-color: #333;
+	background: #f9f9f9;
+}
+
+.address-button.active {
+	border-color: #007bff;
+	background: #e7f3ff;
+	color: #007bff;
+	font-weight: 600;
+}
+
+.saved-address-display {
+	background: #f0f8ff;
+	border-left: 4px solid #007bff;
+	padding: 1rem;
+	margin-bottom: 1.5rem;
+	border-radius: 4px;
+}
+
+.saved-address-display h3 {
+	margin: 0 0 0.5rem 0;
+	color: #007bff;
+}
+
+.saved-address-display p {
+	margin: 0.25rem 0;
+	color: #333;
+}
+
+.shipping-fieldset {
+	display: none;
+}
+
+.shipping-fieldset.active {
+	display: block;
+}

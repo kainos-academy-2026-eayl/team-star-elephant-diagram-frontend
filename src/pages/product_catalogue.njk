@@ -41,7 +41,7 @@
                     {% if price.hasRange %}
                     <fieldset class="filters__group">
                         <legend>Price range</legend>
-                        <div class="range-field" style="--min: {{ price.min }}; --max: {{ price.max }}; --lo: {{ price.loPercent }}%; --hi: {{ price.hiPercent }}%">
+                        <div class="range-field" data-min="{{ price.min }}" data-max="{{ price.max }}" data-lo="{{ price.loPercent }}%" data-hi="{{ price.hiPercent }}%">
                             <div class="range__values" aria-hidden="true">
                                 <span class="range__value range__value--lo">£{{ price.lo }}</span>
                                 <span class="range__value range__value--hi">£{{ price.hi }}</span>
@@ -112,6 +112,7 @@
     </main>
 
     {% include "partials/site-menu.njk" %}
+    <script src="/catalogue-range.js" defer></script>
 </body>
 
 </html>

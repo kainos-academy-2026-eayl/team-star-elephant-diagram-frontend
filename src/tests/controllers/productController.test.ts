@@ -86,7 +86,7 @@ describe("products", () => {
 			'<input type="hidden" name="category" value="Food &amp; Drink">',
 		);
 		expect(res.text).toContain("1 product for “tea”");
-		expect(res.text).not.toMatch(/<script/i);
+		expect(res.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
 	});
 
 	it("renders the applied price range as fallback text for the CSS-driven live labels", async () => {
@@ -106,12 +106,16 @@ describe("products", () => {
 			.query({ minPrice: "10", maxPrice: "40" });
 
 		expect(res.status).toBe(200);
-		expect(res.text).toContain('style="--min: 5; --max: 50;');
+		expect(res.text).toContain('data-min="5" data-max="50"');
 		expect(res.text).toContain('range__value range__value--lo">£10<');
 		expect(res.text).toContain('range__value range__value--hi">£40<');
 		expect(res.text).toContain('class="range__input range__input--a"');
 		expect(res.text).toContain('class="range__input range__input--b"');
-		expect(res.text).not.toMatch(/<script/i);
+		expect(res.text).toContain(
+			'<script src="/catalogue-range.js" defer></script>',
+		);
+		expect(res.text).not.toMatch(/\sstyle="/i);
+		expect(res.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
 	});
 
 	it.each(["/site.css", "/products.css"])(

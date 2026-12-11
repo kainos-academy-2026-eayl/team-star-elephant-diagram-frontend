@@ -15,6 +15,7 @@ import {
 	preventDuplicateSubmissions,
 	SUBMISSION_FIELD,
 } from "./middleware/duplicateSubmission";
+import { securityHeaders } from "./middleware/securityHeaders";
 import { createAdminRoutes } from "./routes/adminRoutes";
 import { createAuthRoutes } from "./routes/authRoutes";
 import { createBasketRoutes } from "./routes/basketRoutes";
@@ -45,9 +46,11 @@ export function createApp({
 	fetch?: typeof fetch;
 } = {}): Express {
 	const app = express();
+	app.disable("x-powered-by");
 	if (trustedProxy) {
 		app.set("trust proxy", trustedProxy);
 	}
+	app.use(securityHeaders);
 	const api = new BackendApi(apiBaseUrl, fetchApi);
 	const sessions = new SessionService(api);
 	const authController = new AuthController(new AuthService(api), sessions);
@@ -100,6 +103,11 @@ export function createApp({
 	app.use(createCheckoutRoutes(checkoutController));
 	app.use(createPaymentGatewayRoutes(paymentGatewayController));
 	app.use(createProfileRoutes(profileController));
+
+	// Handle unmatched routes before Express's finalhandler, which overwrites CSP with "default-src 'none'".
+	app.use((_req, res) => {
+		res.status(404).type("text/plain").send("Not Found");
+	});
 
 	return app;
 }
