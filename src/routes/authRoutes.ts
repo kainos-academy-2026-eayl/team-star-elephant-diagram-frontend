@@ -6,6 +6,7 @@ import { rateLimitMax } from "./rateLimitMax";
 export function createAuthRoutes(authController: AuthController): Router {
 	const router = Router();
 	const authRateLimit = createRateLimiter(rateLimitMax(10));
+	const passwordResetRateLimit = createRateLimiter(rateLimitMax(10));
 
 	router.use(["/forgot-password", "/reset-password"], (_req, res, next) => {
 		res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
@@ -44,13 +45,13 @@ export function createAuthRoutes(authController: AuthController): Router {
 	router.get("/forgot-password", (req, res) =>
 		authController.getForgotPassword(req, res),
 	);
-	router.post("/forgot-password", (req, res) =>
+	router.post("/forgot-password", passwordResetRateLimit, (req, res) =>
 		authController.postForgotPassword(req, res),
 	);
 	router.get("/reset-password", (req, res) =>
 		authController.getResetPassword(req, res),
 	);
-	router.post("/reset-password", (req, res) =>
+	router.post("/reset-password", passwordResetRateLimit, (req, res) =>
 		authController.postResetPassword(req, res),
 	);
 

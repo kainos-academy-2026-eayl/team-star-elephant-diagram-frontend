@@ -309,6 +309,39 @@ describe("auth", () => {
 		expect(res.text).not.toContain("<script>");
 	});
 
+	it("shows backend breached-password rejection on register and reset without echoing or logging the password", async () => {
+		const error =
+			"This password has appeared in a known data breach. Please choose a different password.";
+		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			for (const path of ["/register", "/reset-password"] as const) {
+				const fetchApi = vi
+					.fn<typeof fetch>()
+					.mockResolvedValue(
+						new Response(JSON.stringify({ error }), { status: 400 }),
+					);
+				const res = await request(createApp({ fetch: fetchApi }))
+					.post(path)
+					.type("form")
+					.send({
+						forename: "Ada",
+						surname: "Lovelace",
+						email: "ada@example.com",
+						token: "a".repeat(64),
+						password: "Password123",
+						confirmPassword: "Password123",
+					});
+				expect(res.status).toBe(400);
+				expect(res.text).toContain(error);
+				expect(res.text).not.toContain("Password123");
+				expect(res.headers.location).toBeUndefined();
+			}
+			expect(consoleSpy).not.toHaveBeenCalled();
+		} finally {
+			consoleSpy.mockRestore();
+		}
+	});
+
 	it.each(["/login", "/register", "/forgot-password", "/reset-password"])(
 		"handles an unavailable backend for %s",
 		async (path) => {
