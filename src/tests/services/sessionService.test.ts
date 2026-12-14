@@ -4,6 +4,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
 import { BackendApi, BackendApiError } from "../../backendApi";
+import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
 import {
 	CustomerSessionError,
 	type LoginResponse,
@@ -93,7 +94,7 @@ describe("persistent authentication", () => {
 			expect(api.mock.calls[1]?.[1]?.headers).toMatchObject({
 				Authorization: "Bearer new-access",
 			});
-			expect(result.headers["cache-control"]).toBe("no-store");
+			expect(result.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 			expect(result.headers["set-cookie"]).toHaveLength(2);
 			for (const cookie of result.headers["set-cookie"] ?? []) {
 				expect(cookie).toContain("HttpOnly");
@@ -722,7 +723,10 @@ describe("SessionService", () => {
 				cookies: ["other=value; Path=/", refreshCookie],
 			});
 
-			expect(mocks.set).toHaveBeenCalledWith("Cache-Control", "no-store");
+			expect(mocks.set).toHaveBeenCalledWith(
+				"Cache-Control",
+				NO_STORE_CACHE_CONTROL,
+			);
 			expect(mocks.cookie).toHaveBeenCalledExactlyOnceWith(
 				"accessToken",
 				"access-one",
@@ -786,7 +790,10 @@ describe("SessionService", () => {
 				},
 				body: { quantity: 3 },
 			});
-			expect(mocks.set).toHaveBeenCalledWith("Cache-Control", "no-store");
+			expect(mocks.set).toHaveBeenCalledWith(
+				"Cache-Control",
+				NO_STORE_CACHE_CONTROL,
+			);
 			expect(mocks.cookie).not.toHaveBeenCalled();
 			expect(mocks.clearCookie).not.toHaveBeenCalled();
 		});
@@ -817,14 +824,16 @@ describe("SessionService", () => {
 			["a malformed refresh cookie", { cookie: "refreshToken=bad%20value" }],
 		])("asks the user to log in when there is %s", async (_label, headers) => {
 			const { fetchMock, service } = setup();
+			const { mocks, res } = fakeResponse();
 
 			const error = await service
-				.request("/profile", fakeRequest(headers), fakeResponse().res)
+				.request("/profile", fakeRequest(headers), res)
 				.catch((caught: unknown) => caught);
 
 			expect(error).toBeInstanceOf(BackendApiError);
 			expect(error).toMatchObject({ status: 401, message: "Please log in." });
 			expect(fetchMock).not.toHaveBeenCalled();
+			expect(mocks.set).not.toHaveBeenCalled();
 		});
 
 		it("does not refresh when the access token fails for another reason", async () => {

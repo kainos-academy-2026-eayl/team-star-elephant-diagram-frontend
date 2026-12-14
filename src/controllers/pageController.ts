@@ -1,4 +1,8 @@
 import type { Request, Response } from "express";
+import {
+	applyPublicPageCacheControl,
+	PUBLIC_PAGE_CACHE_CONTROL,
+} from "../middleware/cacheControl";
 import type { SessionService } from "../services/sessionService";
 import { getCartCount } from "./cartCount";
 
@@ -53,6 +57,7 @@ export class PageController {
 
 	async home(req: Request, res: Response): Promise<void> {
 		const cartCount = await getCartCount(this.sessions, req, res);
+		applyPublicPageCacheControl(res, PUBLIC_PAGE_CACHE_CONTROL);
 		res.render("home", {
 			slides,
 			smallTiles,

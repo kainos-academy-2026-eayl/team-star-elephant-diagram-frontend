@@ -5,6 +5,12 @@ import {
 	CATALOGUE_TITLE,
 	parseFilters,
 } from "../catalogueFilters";
+import {
+	applyPublicPageCacheControl,
+	NO_STORE_CACHE_CONTROL,
+	PUBLIC_PAGE_CACHE_CONTROL,
+	PUBLIC_REVALIDATE_CACHE_CONTROL,
+} from "../middleware/cacheControl";
 import type { ProductService } from "../services/productService";
 import type { SessionService } from "../services/sessionService";
 import { getCartCount } from "./cartCount";
@@ -41,9 +47,11 @@ export class ProductController {
 		// Started up front so the basket lookup overlaps the product request; it never rejects.
 		const cartCount = getCartCount(this.sessions, req, res);
 		if (!isValidProductId(productId)) {
+			const count = await cartCount;
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			res.status(400).render("product_expanded", {
 				error: "Invalid product ID.",
-				cartCount: await cartCount,
+				cartCount: count,
 			});
 			return;
 		}
@@ -55,21 +63,23 @@ export class ProductController {
 			}
 			const status =
 				typeof req.query.basket === "string" ? req.query.basket : "";
+			const count = await cartCount;
+			applyPublicPageCacheControl(res, PUBLIC_REVALIDATE_CACHE_CONTROL);
 			res.render("product_expanded", {
 				product,
 				basketMessage: BASKET_MESSAGES[status],
-				cartCount: await cartCount,
+				cartCount: count,
 			});
 		} catch (error) {
+			const count = await cartCount;
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			if (error instanceof BackendApiError && error.status === 404) {
-				res
-					.status(404)
-					.render("product_expanded", { cartCount: await cartCount });
+				res.status(404).render("product_expanded", { cartCount: count });
 				return;
 			}
 			res.status(503).render("product_expanded", {
 				error: "Product is temporarily unavailable. Please try again.",
-				cartCount: await cartCount,
+				cartCount: count,
 			});
 		}
 	}
@@ -80,16 +90,20 @@ export class ProductController {
 		const cartCount = getCartCount(this.sessions, req, res);
 		try {
 			const products = await this.productService.getProducts();
+			const count = await cartCount;
+			applyPublicPageCacheControl(res, PUBLIC_PAGE_CACHE_CONTROL);
 			res.render("product_catalogue", {
 				...buildCatalogueView(products, filters),
-				cartCount: await cartCount,
+				cartCount: count,
 			});
 		} catch {
+			const count = await cartCount;
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			res.status(503).render("product_catalogue", {
 				error: "Products are temporarily unavailable. Please try again.",
 				query: filters.query,
 				title: CATALOGUE_TITLE,
-				cartCount: await cartCount,
+				cartCount: count,
 			});
 		}
 	}

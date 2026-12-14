@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { AuthController } from "../controllers/authController";
+import { NO_STORE_CACHE_CONTROL, noStore } from "../middleware/cacheControl";
 import { createRateLimiter } from "../middleware/rateLimiter";
 import { rateLimitMax } from "./rateLimitMax";
 
@@ -9,11 +10,14 @@ export function createAuthRoutes(authController: AuthController): Router {
 	const passwordResetRateLimit = createRateLimiter(rateLimitMax(10));
 
 	router.use(["/forgot-password", "/reset-password"], (_req, res, next) => {
-		res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+		res.set({
+			"Cache-Control": NO_STORE_CACHE_CONTROL,
+			"Referrer-Policy": "no-referrer",
+		});
 		next();
 	});
 	router.use(["/login", "/admin/login", "/logout"], (req, res, next) => {
-		res.set("Cache-Control", "no-store");
+		res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 		const origin = req.get("origin");
 		const host = req.get("host");
 		if (
@@ -27,6 +31,7 @@ export function createAuthRoutes(authController: AuthController): Router {
 		}
 		next();
 	});
+	router.use("/register", noStore);
 	router.get("/admin/login", (req, res) =>
 		authController.getLogin(req, res, true),
 	);

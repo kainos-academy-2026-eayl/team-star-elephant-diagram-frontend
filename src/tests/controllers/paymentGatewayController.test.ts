@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
+import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
 import { loginResponse } from "../testHelpers";
 
 describe("payment gateway", () => {
@@ -45,7 +46,7 @@ describe("payment gateway", () => {
 			Authorization: ["Bearer", "access-one"].join(" "),
 			Cookie: "basketId=basket-one",
 		});
-		expect(res.headers["cache-control"]).toBe("no-store");
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 	});
 
 	it.each([
