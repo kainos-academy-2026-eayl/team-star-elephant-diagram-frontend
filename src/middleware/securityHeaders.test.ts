@@ -1,7 +1,11 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app";
-import { CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY } from "./securityHeaders";
+import {
+	CONTENT_SECURITY_POLICY,
+	PERMISSIONS_POLICY,
+	STRICT_TRANSPORT_SECURITY,
+} from "./securityHeaders";
 
 describe("securityHeaders middleware", () => {
 	const app = createApp({
@@ -17,6 +21,9 @@ describe("securityHeaders middleware", () => {
 			CONTENT_SECURITY_POLICY,
 		);
 		expect(res.headers["permissions-policy"]).toBe(PERMISSIONS_POLICY);
+		expect(res.headers["strict-transport-security"]).toBe(
+			STRICT_TRANSPORT_SECURITY,
+		);
 		expect(res.headers["x-frame-options"]).toBe("DENY");
 		expect(res.headers["x-content-type-options"]).toBe("nosniff");
 		expect(res.headers["referrer-policy"]).toBe(
@@ -65,6 +72,9 @@ describe("securityHeaders middleware", () => {
 			CONTENT_SECURITY_POLICY,
 		);
 		expect(staticRes.headers["permissions-policy"]).toBe(PERMISSIONS_POLICY);
+		expect(staticRes.headers["strict-transport-security"]).toBe(
+			STRICT_TRANSPORT_SECURITY,
+		);
 		expect(staticRes.headers["x-frame-options"]).toBe("DENY");
 
 		expect(notFoundRes.status).toBe(404);
@@ -72,6 +82,9 @@ describe("securityHeaders middleware", () => {
 			CONTENT_SECURITY_POLICY,
 		);
 		expect(notFoundRes.headers["permissions-policy"]).toBe(PERMISSIONS_POLICY);
+		expect(notFoundRes.headers["strict-transport-security"]).toBe(
+			STRICT_TRANSPORT_SECURITY,
+		);
 		expect(notFoundRes.headers["x-frame-options"]).toBe("DENY");
 	});
 
