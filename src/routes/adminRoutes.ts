@@ -1,9 +1,11 @@
 import { Router } from "express";
 import type { AdminController } from "../controllers/adminController";
+import { noStore } from "../middleware/cacheControl";
 
 export function createAdminRoutes(adminController: AdminController): Router {
 	const router = Router();
 
+	router.use("/admin", noStore);
 	router.get("/admin", (req, res) => adminController.getDashboard(req, res));
 	router.get("/admin/users", (req, res) => adminController.getUsers(req, res));
 	router.get("/admin/users/:id", (req, res) =>

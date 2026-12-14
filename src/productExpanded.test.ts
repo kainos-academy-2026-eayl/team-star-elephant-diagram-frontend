@@ -42,6 +42,9 @@ const setup = (getProduct: ProductService["getProduct"]) => {
 	);
 	const res = {
 		status: vi.fn().mockReturnThis(),
+		set: vi.fn().mockReturnThis(),
+		vary: vi.fn().mockReturnThis(),
+		getHeader: vi.fn(),
 		render: vi.fn(),
 	};
 	const get = (productId: string, query: Record<string, string> = {}) =>
