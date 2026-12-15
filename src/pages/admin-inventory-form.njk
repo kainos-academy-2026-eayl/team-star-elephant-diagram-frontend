@@ -19,6 +19,7 @@
         </div>
         {% endif %}
         <form method="post" action="/admin/inventory{% if editing %}/{{ productId }}{% endif %}" class="admin-card admin-product-form">
+            <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
             <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
             <p>All fields are required. Images use an http(s) URL or an existing /images/ path.</p>
             {{ controls.field("name", "Name", values, errors, "text", "100") }}

@@ -100,6 +100,7 @@
                             <td class="admin-numeric">
                                 {% if canEditBasket and item.productId and item.maxQuantity >= 1 %}
                                 <form action="{{ basketHref }}/items/{{ item.productId }}" method="post" class="admin-basket-qty">
+                                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                                     <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                                     <label for="qty-{{ item.productId }}" class="visually-hidden">Quantity of {{ item.productName }}</label>
                                     <input id="qty-{{ item.productId }}" name="quantity" type="number" inputmode="numeric" value="{{ item.quantity }}" min="1" max="{{ item.maxQuantity }}" step="1" required>
@@ -126,6 +127,7 @@
                             <td class="admin-table__action">
                                 {% if item.productId %}
                                 <form action="{{ basketHref }}/items/{{ item.productId }}/remove" method="post">
+                                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                                     <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                                     <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Remove<span class="visually-hidden"> {{ item.productName }}</span></button>
                                 </form>
@@ -159,6 +161,7 @@
             {% if products and products | length %}
             <p class="admin-card__note">Only products with available stock are listed. Quantities are limited to what is in stock (maximum 99 per product).</p>
             <form action="{{ basketHref }}/items" method="post" class="admin-basket-add">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                 <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                 <div class="admin-field">
                     <label for="add-product">Product</label>
@@ -191,6 +194,7 @@
                     <h2 id="clear-basket-title" class="admin-card__title">Empty basket #{{ basket.basketId }}</h2>
                     <p>This removes every product from {{ basket.customer.name }}'s basket. The basket itself is kept.</p>
                     <form method="post" action="{{ basketHref }}/clear" class="admin-card__actions">
+                        <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                         <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                         <button type="button" class="admin-btn admin-btn--ghost" command="close" commandfor="clear-basket" autofocus>Cancel</button>
                         <button type="submit" class="admin-btn admin-btn--danger" name="confirm" value="yes">Confirm empty basket</button>
@@ -203,6 +207,7 @@
                     <h2 id="delete-basket-title" class="admin-card__title">Delete basket #{{ basket.basketId }}</h2>
                     <p>This permanently deletes {{ basket.customer.name }}'s basket and its contents. This cannot be undone.</p>
                     <form method="post" action="{{ basketHref }}/delete" class="admin-card__actions">
+                        <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                         <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                         <button type="button" class="admin-btn admin-btn--ghost" command="close" commandfor="delete-basket" autofocus>Cancel</button>
                         <button type="submit" class="admin-btn admin-btn--danger" name="confirm" value="yes">Confirm deletion</button>

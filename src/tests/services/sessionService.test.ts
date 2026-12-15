@@ -10,6 +10,7 @@ import {
 	SessionExpiredError,
 	SessionService,
 } from "../../services/sessionService";
+import { withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 const profile = {
 	user: {
@@ -43,8 +44,11 @@ describe("persistent authentication", () => {
 				.post(path)
 				.set("Host", "localhost:3000")
 				.set("Origin", "https://localhost:3000")
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({ email: "ada@example.com", password: "correct-horse" });
+				.send(
+					withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+				);
 			expect(result.status).toBe(303);
 			expect(result.headers["set-cookie"]).toHaveLength(2);
 			expect(api).toHaveBeenCalledTimes(1);
@@ -65,8 +69,11 @@ describe("persistent authentication", () => {
 		);
 		const result = await request(createApp({ fetch: api }))
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
 		const refreshCookie = String(result.headers["set-cookie"]);
 		expect(refreshCookie).toContain("Expires=Wed, 21 Oct 2037 07:28:00 GMT");
 		expect(refreshCookie).not.toContain("Domain=backend.local");
@@ -83,7 +90,7 @@ describe("persistent authentication", () => {
 				);
 			const result = await request(createApp({ fetch: api }))
 				.get(kind === "admin" ? "/admin" : "/profile")
-				.set("Cookie", "refreshToken=existing-refresh");
+				.set("Cookie", withCsrfCookie("refreshToken=existing-refresh"));
 			expect(result.status).toBe(200);
 			expect(result.text).toContain("Ada");
 			expect(String(api.mock.calls[0]?.[0])).toContain("/auth/refresh");
@@ -133,7 +140,7 @@ describe("persistent authentication", () => {
 			.mockResolvedValueOnce(response({ error: "Expired refresh" }, 401));
 		const result = await request(createApp({ fetch: api }))
 			.get("/profile")
-			.set("Cookie", "refreshToken=expired-refresh");
+			.set("Cookie", withCsrfCookie("refreshToken=expired-refresh"));
 		expect(result.status).toBe(303);
 		expect(result.headers.location).toBe("/login");
 		expect(api).toHaveBeenCalledTimes(1);
@@ -153,7 +160,7 @@ describe("persistent authentication", () => {
 			.mockRejectedValue(new Error("Service unavailable"));
 		const result = await request(createApp({ fetch: api }))
 			.get("/profile")
-			.set("Cookie", "refreshToken=current-refresh");
+			.set("Cookie", withCsrfCookie("refreshToken=current-refresh"));
 		expect(result.status).toBe(503);
 		expect(result.headers["set-cookie"]).toBeUndefined();
 	});
@@ -321,18 +328,25 @@ describe("persistent authentication", () => {
 		const result = await request(createApp({ fetch: api }))
 			.post("/payment_gateway")
 			.type("form")
-			.set("Cookie", "accessToken=expired-access; refreshToken=current-refresh")
-			.send({
-				useExistingAddress: "false",
-				fullName: "Ada Lovelace",
-				addressLine1: "1 St James Square",
-				city: "London",
-				postcode: "SW1A 1AA",
-				nameOnCard: "Ada Lovelace",
-				cardNumber: "4242424242424242",
-				expiry: "12/30",
-				cvc: "123",
-			});
+			.set(
+				"Cookie",
+				withCsrfCookie(
+					"accessToken=expired-access; refreshToken=current-refresh",
+				),
+			)
+			.send(
+				withCsrfBody({
+					useExistingAddress: "false",
+					fullName: "Ada Lovelace",
+					addressLine1: "1 St James Square",
+					city: "London",
+					postcode: "SW1A 1AA",
+					nameOnCard: "Ada Lovelace",
+					cardNumber: "4242424242424242",
+					expiry: "12/30",
+					cvc: "123",
+				}),
+			);
 
 		expect(result.status).toBe(201);
 		const addressCalls = api.mock.calls.filter(([input]) =>
@@ -361,8 +375,14 @@ describe("persistent authentication", () => {
 		expect(form.text).toContain('action="/admin/login"');
 		const result = await request(app)
 			.post("/admin/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "admin@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({
+					email: "admin@example.com",
+					password: "correct-horse",
+				}),
+			);
 		expect(result.status).toBe(303);
 		expect(result.headers.location).toBe("/admin");
 		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/login");
@@ -378,8 +398,14 @@ describe("persistent authentication", () => {
 
 		const result = await request(app)
 			.post("/ADMIN/LOGIN/")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "admin@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({
+					email: "admin@example.com",
+					password: "correct-horse",
+				}),
+			);
 		expect(result.status).toBe(303);
 		expect(result.headers.location).toBe("/admin");
 		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/login");
@@ -391,8 +417,11 @@ describe("persistent authentication", () => {
 			.mockResolvedValue(response({ status: "Success" }));
 		const result = await request(createApp({ fetch: api }))
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
 		expect(result.status).toBe(503);
 		expect(result.headers["set-cookie"]).toBeUndefined();
 		expect(result.headers.location).toBeUndefined();
@@ -406,8 +435,12 @@ describe("persistent authentication", () => {
 			.post("/logout")
 			.set(
 				"Cookie",
-				"refreshToken=current-refresh; accessToken=current-access",
-			);
+				withCsrfCookie(
+					"refreshToken=current-refresh; accessToken=current-access",
+				),
+			)
+			.type("form")
+			.send(withCsrfBody());
 		expect(result.status).toBe(303);
 		expect(result.headers.location).toBe("/login");
 		expect(String(api.mock.calls[0]?.[0])).toContain("/auth/logout");
@@ -449,7 +482,7 @@ describe("persistent authentication", () => {
 		const app = createApp({ fetch: api });
 		const pageRequest = request(app)
 			.get("/profile")
-			.set("Cookie", "refreshToken=current-refresh")
+			.set("Cookie", withCsrfCookie("refreshToken=current-refresh"))
 			.then((result) => result);
 
 		await refreshRequestStarted;
@@ -458,7 +491,12 @@ describe("persistent authentication", () => {
 
 		const logout = await request(app)
 			.post("/logout")
-			.set("Cookie", "refreshToken=current-refresh; accessToken=old-access");
+			.set(
+				"Cookie",
+				withCsrfCookie("refreshToken=current-refresh; accessToken=old-access"),
+			)
+			.type("form")
+			.send(withCsrfBody());
 		expect(logout.status).toBe(303);
 		resolveProfile(response(profile));
 		const page = await pageRequest;
@@ -501,13 +539,15 @@ describe("persistent authentication", () => {
 		const app = createApp({ fetch: api });
 		const pageRequest = request(app)
 			.get("/admin/inventory")
-			.set("Cookie", "refreshToken=current-refresh")
+			.set("Cookie", withCsrfCookie("refreshToken=current-refresh"))
 			.then((result) => result);
 
 		await inventoryRequestStarted;
 		const logout = await request(app)
 			.post("/logout")
-			.set("Cookie", "refreshToken=current-refresh");
+			.set("Cookie", withCsrfCookie("refreshToken=current-refresh"))
+			.type("form")
+			.send(withCsrfBody());
 		expect(logout.status).toBe(303);
 		resolveInventory(
 			response({ items: [], totalItems: 0, totalPages: 1, currentPage: 1 }),
@@ -549,11 +589,11 @@ describe("persistent authentication", () => {
 		const app = createApp({ fetch: api });
 		const firstPage = request(app)
 			.get("/profile")
-			.set("Cookie", "refreshToken=shared-refresh")
+			.set("Cookie", withCsrfCookie("refreshToken=shared-refresh"))
 			.then((result) => result);
 		const secondPage = request(app)
 			.get("/profile")
-			.set("Cookie", "refreshToken=shared-refresh")
+			.set("Cookie", withCsrfCookie("refreshToken=shared-refresh"))
 			.then((result) => result);
 
 		await refreshRequestStarted;
@@ -632,8 +672,9 @@ describe("persistent authentication", () => {
 			const result = await request(app)
 				.post(path)
 				.set("Origin", "https://evil.example")
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({});
+				.send(withCsrfBody());
 			expect(result.status).toBe(403);
 		}
 		expect(api).not.toHaveBeenCalled();

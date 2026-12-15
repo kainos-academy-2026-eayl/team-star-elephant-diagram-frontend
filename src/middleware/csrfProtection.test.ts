@@ -1,0 +1,206 @@
+import express from "express";
+import request from "supertest";
+import { describe, expect, it, vi } from "vitest";
+import {
+	CSRF_COOKIE,
+	CSRF_FIELD,
+	type CsrfProtectionOptions,
+	csrfProtection,
+} from "./csrfProtection";
+
+const VALID_TOKEN = "a".repeat(64);
+const OTHER_TOKEN = "b".repeat(64);
+
+function createFixture(options?: CsrfProtectionOptions) {
+	const handled = vi.fn();
+	const app = express();
+	app.use(express.urlencoded({ extended: false }));
+	app.use(express.json());
+	app.use(csrfProtection(options));
+
+	app.get("/form", (_req, res) => {
+		res.status(200).json({ csrfToken: res.locals.csrfToken });
+	});
+
+	app.post("/submit", (req, res) => {
+		handled(req.body);
+		res.status(200).json({
+			body: req.body,
+			csrfToken: res.locals.csrfToken,
+		});
+	});
+
+	app.delete("/submit", (req, res) => {
+		handled(req.body);
+		res.status(200).json({ ok: true });
+	});
+
+	return { app, handled };
+}
+
+describe("csrfProtection middleware", () => {
+	it("issues a random HttpOnly SameSite=Lax cookie and exposes res.locals.csrfToken on GET", async () => {
+		const { app } = createFixture({ generateToken: () => VALID_TOKEN });
+
+		const res = await request(app).get("/form");
+
+		expect(res.status).toBe(200);
+		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+		const setCookie = res.headers["set-cookie"]?.[0] ?? "";
+		expect(setCookie).toContain(`${CSRF_COOKIE}=${VALID_TOKEN}`);
+		expect(setCookie).toContain("HttpOnly");
+		expect(setCookie).toContain("SameSite=Lax");
+		expect(setCookie).toContain("Path=/");
+		expect(setCookie).not.toContain("Secure");
+	});
+
+	it("marks the CSRF cookie Secure when secure option is true", async () => {
+		const { app } = createFixture({
+			generateToken: () => VALID_TOKEN,
+			secure: true,
+		});
+
+		const res = await request(app).get("/form");
+
+		expect(res.headers["set-cookie"]?.[0]).toContain("Secure");
+	});
+
+	it("reuses an existing valid CSRF cookie without setting a new one", async () => {
+		const generateToken = vi.fn(() => OTHER_TOKEN);
+		const { app } = createFixture({ generateToken });
+
+		const res = await request(app)
+			.get("/form")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`);
+
+		expect(res.status).toBe(200);
+		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+		expect(res.headers["set-cookie"]).toBeUndefined();
+		expect(generateToken).not.toHaveBeenCalled();
+	});
+
+	it("replaces a malformed CSRF cookie on GET", async () => {
+		const { app } = createFixture({ generateToken: () => VALID_TOKEN });
+
+		const res = await request(app)
+			.get("/form")
+			.set("Cookie", `${CSRF_COOKIE}=not-a-valid-token`);
+
+		expect(res.status).toBe(200);
+		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+		expect(res.headers["set-cookie"]?.[0]).toContain(
+			`${CSRF_COOKIE}=${VALID_TOKEN}`,
+		);
+	});
+
+	it("accepts a POST with matching cookie and form field, strips _csrf, and keeps csrfToken in res.locals", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN, email: "alex@example.com" });
+
+		expect(res.status).toBe(200);
+		expect(handled).toHaveBeenCalledWith({ email: "alex@example.com" });
+		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+	});
+
+	it("rejects POST when the CSRF cookie is missing", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("rejects POST when the _csrf form field is missing", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ email: "alex@example.com" });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("rejects POST when cookie and form field do not match", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: OTHER_TOKEN });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("rejects POST when malformed tokens match each other", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=short-token`)
+			.type("form")
+			.send({ [CSRF_FIELD]: "short-token" });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("rejects POST when duplicate CSRF cookies are sent", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set(
+				"Cookie",
+				`${CSRF_COOKIE}=${VALID_TOKEN}; ${CSRF_COOKIE}=${VALID_TOKEN}`,
+			)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("rejects POST when duplicate _csrf form fields produce an array", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send(`${CSRF_FIELD}=${VALID_TOKEN}&${CSRF_FIELD}=${VALID_TOKEN}`);
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("also protects other unsafe HTTP methods such as DELETE", async () => {
+		const { app, handled } = createFixture();
+
+		const rejected = await request(app)
+			.delete("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`);
+		expect(rejected.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
+
+		const accepted = await request(app)
+			.delete("/submit")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+		expect(accepted.status).toBe(200);
+		expect(handled).toHaveBeenCalledTimes(1);
+	});
+});

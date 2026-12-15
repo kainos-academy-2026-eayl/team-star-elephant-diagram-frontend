@@ -54,6 +54,7 @@
 				<p class="payment-intro">Enter your card and shipping information to complete your purchase.</p>
 
 				<form class="payment-form" action="/payment_gateway" method="post" id="paymentForm">
+					<input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
 					<fieldset class="payment-fieldset">
 						<legend class="payment-legend">Card information</legend>
 

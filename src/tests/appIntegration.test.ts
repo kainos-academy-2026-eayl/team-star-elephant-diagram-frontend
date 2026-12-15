@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
+import { withCsrfBody, withCsrfCookie } from "./testHelpers";
 
 const app = createApp();
 const loginResponse = () =>
@@ -286,7 +287,9 @@ describe("app", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/orders/1/status")
-			.send({ status: "SHIPPED" });
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(withCsrfBody({ status: "SHIPPED" }));
 		expect(res.status).toBe(404);
 		expect(fetchApi).not.toHaveBeenCalled();
 	});
@@ -585,7 +588,9 @@ describe("app", () => {
 					.get(path)
 					.set(
 						"Cookie",
-						"accessToken=expired-access; refreshToken=expired-refresh",
+						withCsrfCookie(
+							"accessToken=expired-access; refreshToken=expired-refresh",
+						),
 					);
 
 				expect(res.status).toBe(303);
@@ -701,7 +706,9 @@ describe("app", () => {
 					.get(path)
 					.set(
 						"Cookie",
-						`accessToken=${customerToken}; refreshToken=customer-refresh`,
+						withCsrfCookie(
+							`accessToken=${customerToken}; refreshToken=customer-refresh`,
+						),
 					);
 
 				expect(res.status).toBe(303);
@@ -991,7 +998,9 @@ describe("app", () => {
 					.get(path)
 					.set(
 						"Cookie",
-						"accessToken=expired-access; refreshToken=expired-refresh",
+						withCsrfCookie(
+							"accessToken=expired-access; refreshToken=expired-refresh",
+						),
 					);
 
 				expect(res.status).toBe(303);
@@ -1109,8 +1118,12 @@ describe("app", () => {
 					.set("Origin", "http://shop.example")
 					.set(
 						"Cookie",
-						"accessToken=expired-access; refreshToken=current-refresh",
-					);
+						withCsrfCookie(
+							"accessToken=expired-access; refreshToken=current-refresh",
+						),
+					)
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toMatch(/^\/admin\/users\/7\?updated=/);
@@ -1182,7 +1195,9 @@ describe("app", () => {
 				.post(`/admin/users/7/${action}`)
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -1214,7 +1229,9 @@ describe("app", () => {
 					.set("Host", "shop.example")
 					.set("Origin", "https://shop.example")
 					.set("X-Forwarded-Proto", "https")
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -1230,7 +1247,9 @@ describe("app", () => {
 					.post(`/admin/users/7/${action}`)
 					.set("Host", "shop.example")
 					.set("Origin", "https://attacker.example")
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(403);
 				expect(fetchApi).not.toHaveBeenCalled();
@@ -1243,7 +1262,9 @@ describe("app", () => {
 				const fetchApi = vi.fn<typeof fetch>();
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post(`/admin/users/7/${action}`)
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(403);
 				expect(fetchApi).not.toHaveBeenCalled();
@@ -1266,7 +1287,10 @@ describe("app", () => {
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
-				.set("Origin", "http://shop.example");
+				.set("Origin", "http://shop.example")
+				.set("Cookie", withCsrfCookie())
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(
@@ -1285,7 +1309,9 @@ describe("app", () => {
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=customer-access");
+				.set("Cookie", withCsrfCookie("accessToken=customer-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(403);
 			expect(res.headers.location).toBeUndefined();
@@ -1326,8 +1352,12 @@ describe("app", () => {
 				.set("Origin", "http://shop.example")
 				.set(
 					"Cookie",
-					"accessToken=expired-access; refreshToken=current-refresh",
-				);
+					withCsrfCookie(
+						"accessToken=expired-access; refreshToken=current-refresh",
+					),
+				)
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(403);
 			expect(res.headers.location).toBeUndefined();
@@ -1358,7 +1388,9 @@ describe("app", () => {
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe("/admin/users/7?actionFailed=1");
@@ -1387,7 +1419,9 @@ describe("app", () => {
 						.get(path)
 						.set(
 							"Cookie",
-							`accessToken=${customerToken}; refreshToken=customer-refresh`,
+							withCsrfCookie(
+								`accessToken=${customerToken}; refreshToken=customer-refresh`,
+							),
 						);
 
 					expect(res.status).toBe(303);
@@ -1424,7 +1458,7 @@ describe("app", () => {
 					.mockResolvedValueOnce(jsonResponse({ error: "Forbidden" }, 403));
 				const res = await request(createApp({ fetch: fetchApi }))
 					.get("/admin")
-					.set("Cookie", "refreshToken=customer-refresh");
+					.set("Cookie", withCsrfCookie("refreshToken=customer-refresh"));
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toBe("/products");
@@ -1446,7 +1480,9 @@ describe("app", () => {
 						.post(`/admin/users/7/${action}`)
 						.set("Host", "shop.example")
 						.set("Origin", "http://shop.example")
-						.set("Cookie", `accessToken=${customerToken}`);
+						.set("Cookie", withCsrfCookie(`accessToken=${customerToken}`))
+						.type("form")
+						.send(withCsrfBody());
 
 					expect(res.status).toBe(303);
 					expect(res.headers.location).toBe("/products");
@@ -1504,12 +1540,15 @@ describe("app", () => {
 					.mockResolvedValueOnce(loginResponse());
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post("/admin/login")
+					.set("Cookie", withCsrfCookie())
 					.type("form")
-					.send({
-						email: "admin@example.com",
-						password: "correct-horse",
-						returnTo: "/admin/users?q=ada&page=2",
-					});
+					.send(
+						withCsrfBody({
+							email: "admin@example.com",
+							password: "correct-horse",
+							returnTo: "/admin/users?q=ada&page=2",
+						}),
+					);
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toBe("/admin/users?q=ada&page=2");
@@ -1532,12 +1571,15 @@ describe("app", () => {
 						.mockResolvedValueOnce(loginResponse());
 					const res = await request(createApp({ fetch: fetchApi }))
 						.post("/admin/login")
+						.set("Cookie", withCsrfCookie())
 						.type("form")
-						.send({
-							email: "admin@example.com",
-							password: "correct-horse",
-							returnTo,
-						});
+						.send(
+							withCsrfBody({
+								email: "admin@example.com",
+								password: "correct-horse",
+								returnTo,
+							}),
+						);
 
 					expect(res.status).toBe(303);
 					expect(res.headers.location).toBe("/admin");
@@ -1552,12 +1594,15 @@ describe("app", () => {
 					);
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post("/admin/login")
+					.set("Cookie", withCsrfCookie())
 					.type("form")
-					.send({
-						email: "admin@example.com",
-						password: "wrong",
-						returnTo: "/admin/users/7",
-					});
+					.send(
+						withCsrfBody({
+							email: "admin@example.com",
+							password: "wrong",
+							returnTo: "/admin/users/7",
+						}),
+					);
 
 				expect(res.status).toBe(401);
 				expect(res.text).toContain(
@@ -1577,12 +1622,15 @@ describe("app", () => {
 					.mockResolvedValueOnce(loginResponse());
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post("/login")
+					.set("Cookie", withCsrfCookie())
 					.type("form")
-					.send({
-						email: "ada@example.com",
-						password: "correct-horse",
-						returnTo: "/admin/users",
-					});
+					.send(
+						withCsrfBody({
+							email: "ada@example.com",
+							password: "correct-horse",
+							returnTo: "/admin/users",
+						}),
+					);
 				expect(res.headers.location).toBe("/products");
 			});
 		});
@@ -1659,8 +1707,11 @@ describe("app", () => {
 
 		const login = await client
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
 		const basketResponse = await client
 			.get("/basket")
 			.set("Cookie", "accessToken=access-one; refreshToken=refresh-one");
@@ -1797,12 +1848,183 @@ describe("app", () => {
 							.get(path)
 							.set("Authorization", ["Bearer", "test-token"].join(" "))
 					: client.get(path))
-			: await client.post(path).type("form").send({
-					password: "correct-horse",
-					confirmPassword: "correct-horse",
-				});
+			: await client
+					.post(path)
+					.set("Cookie", withCsrfCookie())
+					.type("form")
+					.send(
+						withCsrfBody({
+							password: "correct-horse",
+							confirmPassword: "correct-horse",
+						}),
+					);
 		expect(res.status).toBe(503);
 		expect(res.text).toContain("temporarily unavailable");
 		expect(res.text).not.toContain("Connection refused");
 	});
+});
+
+describe("anti-CSRF protection", () => {
+	it.each([
+		"/login",
+		"/admin/login",
+		"/register",
+		"/forgot-password",
+		`/reset-password?token=${"a".repeat(64)}`,
+	])(
+		"renders a hidden _csrf input matching the csrfToken cookie on %s",
+		async (path) => {
+			const res = await request(createApp()).get(path);
+
+			expect(res.status).toBe(200);
+			const setCookies = [res.headers["set-cookie"] ?? []].flat();
+			const setCookie = setCookies.find((cookie) =>
+				cookie.startsWith("csrfToken="),
+			);
+			expect(setCookie).toBeDefined();
+			expect(setCookie).toContain("HttpOnly");
+			expect(setCookie).toContain("SameSite=Lax");
+			const token = /^csrfToken=([0-9a-f]{64});/.exec(setCookie ?? "")?.[1];
+			expect(token).toBeDefined();
+			expect(res.text).toContain(
+				`<input type="hidden" name="_csrf" value="${token}">`,
+			);
+		},
+	);
+
+	it("keeps a valid hidden _csrf input on the 401 failed login response", async () => {
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify({ error: "Invalid email or password" }), {
+				status: 401,
+			}),
+		);
+		const client = request(createApp({ fetch: fetchApi }));
+
+		const page = await client.get("/login");
+		const setCookie = page.headers["set-cookie"]?.[0] ?? "";
+		const token = /^csrfToken=([0-9a-f]{64});/.exec(setCookie)?.[1] ?? "";
+
+		const failed = await client
+			.post("/login")
+			.set("Cookie", `csrfToken=${token}`)
+			.type("form")
+			.send({ _csrf: token, email: "ada@example.com", password: "wrong" });
+
+		expect(failed.status).toBe(401);
+		expect(failed.text).toContain(
+			`<input type="hidden" name="_csrf" value="${token}">`,
+		);
+	});
+
+	it("completes a GET -> POST form submission using the rendered CSRF token", async () => {
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValue(loginResponse());
+		const client = request(createApp({ fetch: fetchApi }));
+
+		const page = await client.get("/login");
+		const token = /name="_csrf" value="([0-9a-f]{64})"/.exec(page.text)?.[1];
+		expect(token).toBeDefined();
+
+		const submitted = await client
+			.post("/login")
+			.set("Cookie", `csrfToken=${token}`)
+			.type("form")
+			.send({
+				_csrf: token,
+				email: "ada@example.com",
+				password: "correct-horse",
+			});
+
+		expect(submitted.status).toBe(303);
+		expect(submitted.headers.location).toBe("/products");
+		expect(JSON.parse(String(fetchApi.mock.calls[0]?.[1]?.body))).toEqual({
+			email: "ada@example.com",
+			password: "correct-horse",
+		});
+	});
+
+	it("renders a populated _csrf token inside the admin inventory deleteProduct macro and omits it on GET search forms", async () => {
+		const fetchApi = vi.fn<typeof fetch>(async (input) => {
+			const url = new URL(String(input));
+			if (url.pathname === "/admin") {
+				return new Response(
+					JSON.stringify({
+						staff: { name: "Ada" },
+						role: "InventoryManager",
+						sections: [{ label: "Inventory" }],
+						inventoryPermissions: {
+							view: true,
+							create: true,
+							update: true,
+							delete: true,
+						},
+					}),
+				);
+			}
+			return new Response(
+				JSON.stringify({
+					items: [
+						{
+							productId: 7,
+							name: "Green tea",
+							sku: "TEA-7",
+							description: "Fresh",
+							category: "Drinks",
+							price: "2.50",
+							imageURL: "/images/tea.png",
+							stockQuantity: 5,
+							lowStockThreshold: 2,
+							stockStatus: "IN_STOCK",
+						},
+					],
+					totalItems: 1,
+					totalPages: 1,
+					currentPage: 1,
+				}),
+			);
+		});
+
+		const res = await request(createApp({ fetch: fetchApi }))
+			.get("/admin/inventory")
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"));
+
+		expect(res.status).toBe(200);
+		expect(res.text).toMatch(
+			/action="\/admin\/inventory\/7\/delete"[^>]*>\s*<input type="hidden" name="_csrf" value="[0-9a-f]{64}">/,
+		);
+		const getForm =
+			/<form method="get" action="\/admin\/inventory"[\s\S]*?<\/form>/.exec(
+				res.text,
+			)?.[0];
+		expect(getForm).toBeDefined();
+		expect(getForm).not.toContain('name="_csrf"');
+	});
+
+	it.each([
+		"/login",
+		"/admin/login",
+		"/register",
+		"/forgot-password",
+		"/reset-password",
+		"/logout",
+		"/basket",
+		"/payment_gateway",
+		"/admin/users/7/suspend",
+		"/admin/baskets",
+		"/admin/inventory",
+	])(
+		"rejects POST %s without a valid CSRF token before calling the backend",
+		async (path) => {
+			const fetchApi = vi.fn<typeof fetch>();
+			const res = await request(createApp({ fetch: fetchApi }))
+				.post(path)
+				.set("Host", "shop.example")
+				.set("Origin", "http://shop.example")
+				.set("Cookie", "accessToken=staff-access")
+				.type("form")
+				.send({ email: "ada@example.com" });
+
+			expect(res.status).toBe(403);
+			expect(fetchApi).not.toHaveBeenCalled();
+		},
+	);
 });

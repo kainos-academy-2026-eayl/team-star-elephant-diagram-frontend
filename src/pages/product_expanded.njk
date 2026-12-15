@@ -80,6 +80,7 @@
                 {% endif %}
 
                 <form action="/basket" method="post" class="product-detail__form">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                     <input type="hidden" name="productId" value="{{ product.productId }}">
                     <div class="product-detail__quantity">
                         <label for="quantity">Quantity</label>

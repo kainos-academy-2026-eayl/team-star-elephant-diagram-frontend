@@ -12,13 +12,14 @@
 {% endif %}
 {% endmacro %}
 
-{% macro deleteProduct(product) %}
+{% macro deleteProduct(product, csrfToken) %}
 <button type="button" class="admin-btn admin-btn--danger admin-btn--small" command="show-modal" commandfor="delete-product-{{ product.productId }}">Delete<span class="visually-hidden"> {{ product.name }}</span></button>
 <dialog id="delete-product-{{ product.productId }}" class="admin-confirm" aria-labelledby="delete-title-{{ product.productId }}" closedby="any">
     <h2 id="delete-title-{{ product.productId }}" class="admin-card__title">Delete {{ product.name }}</h2>
     <p>Are you sure you wish to delete this product?</p>
     <p>This cannot be undone. Products referenced by orders, baskets or reservations cannot be deleted.</p>
     <form method="post" action="{{ product.href }}/delete" class="admin-card__actions">
+        <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
         <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
         <button type="button" class="admin-btn admin-btn--ghost" command="close" commandfor="delete-product-{{ product.productId }}" autofocus>Cancel</button>
         <button type="submit" class="admin-btn admin-btn--danger" name="confirmDelete" value="yes">Confirm deletion</button>

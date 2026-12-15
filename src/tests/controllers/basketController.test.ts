@@ -1,7 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
-import { loginResponse } from "../testHelpers";
+import { loginResponse, withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 describe("basket", () => {
 	it("loads basket data and forwards browser credentials to the backend", async () => {
@@ -103,8 +103,11 @@ describe("basket", () => {
 
 		const login = await client
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com", password: "correct-horse" });
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
 		const basketResponse = await client
 			.get("/basket")
 			.set("Cookie", "accessToken=access-one; refreshToken=refresh-one");
@@ -177,10 +180,12 @@ describe("basket", () => {
 			.post("/basket")
 			.set(
 				"Cookie",
-				"session=abc; accessToken=access-one; basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11",
+				withCsrfCookie(
+					"session=abc; accessToken=access-one; basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11",
+				),
 			)
 			.type("form")
-			.send({ productId: "42", quantity: "3" });
+			.send(withCsrfBody({ productId: "42", quantity: "3" }));
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/basket");
@@ -214,9 +219,9 @@ describe("basket", () => {
 			const fetchApi = vi.fn<typeof fetch>();
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post("/basket")
-				.set("Cookie", "accessToken=access-one")
+				.set("Cookie", withCsrfCookie("accessToken=access-one"))
 				.type("form")
-				.send(form);
+				.send(withCsrfBody(form));
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(location);
@@ -228,9 +233,12 @@ describe("basket", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/basket")
-			.set("Cookie", "basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11")
+			.set(
+				"Cookie",
+				withCsrfCookie("basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11"),
+			)
 			.type("form")
-			.send({ productId: "42", quantity: "1" });
+			.send(withCsrfBody({ productId: "42", quantity: "1" }));
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/login");
@@ -245,9 +253,9 @@ describe("basket", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/basket")
-			.set("Cookie", "accessToken=expired")
+			.set("Cookie", withCsrfCookie("accessToken=expired"))
 			.type("form")
-			.send({ productId: "42", quantity: "1" });
+			.send(withCsrfBody({ productId: "42", quantity: "1" }));
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/login");
@@ -265,9 +273,9 @@ describe("basket", () => {
 				.mockResolvedValue(new Response(JSON.stringify({ error }), { status }));
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post("/basket")
-				.set("Cookie", "accessToken=access-one")
+				.set("Cookie", withCsrfCookie("accessToken=access-one"))
 				.type("form")
-				.send({ productId: "42", quantity: "1" });
+				.send(withCsrfBody({ productId: "42", quantity: "1" }));
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(`/products/42?basket=${code}`);
@@ -309,10 +317,12 @@ describe("basket", () => {
 			.post("/basket/items/42")
 			.set(
 				"Cookie",
-				"accessToken=access-one; basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11",
+				withCsrfCookie(
+					"accessToken=access-one; basketId=0b7e0c5e-4a8f-4f43-9a2e-3c1f2f6a9d11",
+				),
 			)
 			.type("form")
-			.send({ quantity: "5" });
+			.send(withCsrfBody({ quantity: "5" }));
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/basket");
@@ -339,7 +349,9 @@ describe("basket", () => {
 			createApp({ apiBaseUrl: "http://backend:4000", fetch: fetchApi }),
 		)
 			.post("/basket/items/42/remove")
-			.set("Cookie", "accessToken=access-one");
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
+			.type("form")
+			.send(withCsrfBody());
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/basket");
@@ -364,9 +376,9 @@ describe("basket", () => {
 			const fetchApi = vi.fn<typeof fetch>();
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(path)
-				.set("Cookie", "accessToken=access-one")
+				.set("Cookie", withCsrfCookie("accessToken=access-one"))
 				.type("form")
-				.send(form);
+				.send(withCsrfBody(form));
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(location);
@@ -380,8 +392,9 @@ describe("basket", () => {
 			const fetchApi = vi.fn<typeof fetch>();
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(path)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({ quantity: "1" });
+				.send(withCsrfBody({ quantity: "1" }));
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe("/login");
@@ -404,7 +417,9 @@ describe("basket", () => {
 				);
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post("/basket/items/42/remove")
-				.set("Cookie", "accessToken=access-one");
+				.set("Cookie", withCsrfCookie("accessToken=access-one"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(location);

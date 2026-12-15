@@ -30,6 +30,7 @@
             <p class="admin-card__note">Each customer has one basket. Add products after it has been created.</p>
             {% if createError %}<div class="admin-alert admin-alert--error" role="alert"><span>{{ createError }}</span></div>{% endif %}
             <form action="/admin/baskets" method="post" class="admin-basket-add">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                 <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                 <div class="admin-field">
                     <label for="create-email">Customer email</label>

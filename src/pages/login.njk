@@ -35,6 +35,7 @@
             {% endif %}
 
             <form class="login__form" action="{% if admin %}/admin/login{% else %}/login{% endif %}" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                 {% if admin and returnTo %}<input type="hidden" name="returnTo" value="{{ returnTo }}">{% endif %}
                 <div class="auth-field">
                     <label for="email">Email</label>

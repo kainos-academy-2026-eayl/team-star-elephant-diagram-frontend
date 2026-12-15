@@ -29,7 +29,7 @@
             </dl>
             <div class="admin-card__actions">
                 {% if inventoryPermissions.update %}<a href="{{ product.href }}/edit" class="admin-btn admin-btn--primary">Edit product</a>{% endif %}
-                {% if inventoryPermissions.delete %}{{ controls.deleteProduct(product) }}{% endif %}
+                {% if inventoryPermissions.delete %}{{ controls.deleteProduct(product, csrfToken) }}{% endif %}
             </div>
         </section>
         {% if inventoryPermissions.update %}
@@ -38,6 +38,7 @@
                 <h2 class="admin-card__title">Adjust stock</h2>
                 <p>Use a positive quantity to increase stock or a negative quantity to decrease it. Reserved stock cannot be removed.</p>
                 <form method="post" action="{{ product.href }}/stock" class="admin-product-form">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                     <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                     {{ controls.field("adjustment", "Adjustment", values, errors, "number", "", "-2147483647", "2147483647", "1") }}
                     {{ controls.field("reason", "Reason", values, errors, "text", "255") }}
@@ -47,6 +48,7 @@
             <section class="admin-card">
                 <h2 class="admin-card__title">Set threshold</h2>
                 <form method="post" action="{{ product.href }}/threshold" class="admin-product-form">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                     <input type="hidden" name="{{ submissionField }}" value="{{ submissionToken() }}">
                     {{ controls.field("lowStockThreshold", "Low Stock Threshold", values or product, errors, "number", "", "0", "2147483647", "1") }}
                     <button type="submit" class="admin-btn admin-btn--primary">Set threshold</button>

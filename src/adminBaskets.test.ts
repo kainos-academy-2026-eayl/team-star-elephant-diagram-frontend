@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
+import { withCsrfBody, withCsrfCookie } from "./tests/testHelpers";
 
 const BACKEND = "http://backend:4000";
 const json = (body: unknown, status = 200) =>
@@ -81,9 +82,9 @@ const post = (fetchApi: typeof fetch, path: string, body = {}) =>
 		.post(path)
 		.set("Host", "shop.example")
 		.set("Origin", "http://shop.example")
-		.set("Cookie", "accessToken=staff-access")
+		.set("Cookie", withCsrfCookie("accessToken=staff-access"))
 		.type("form")
-		.send(body);
+		.send(withCsrfBody(body));
 
 const mutationCalls = (fetchApi: ReturnType<typeof backend>) =>
 	fetchApi.mock.calls
@@ -276,9 +277,9 @@ describe("admin basket management", () => {
 			.post("/admin/baskets/123/delete")
 			.set("Host", "shop.example")
 			.set("Origin", "http://evil.example")
-			.set("Cookie", "accessToken=staff-access")
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
 			.type("form")
-			.send({ confirm: "yes" });
+			.send(withCsrfBody({ confirm: "yes" }));
 
 		expect(res.status).toBe(403);
 		expect(fetchApi).not.toHaveBeenCalled();
