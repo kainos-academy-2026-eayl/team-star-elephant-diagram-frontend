@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
+import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
 import { loginResponse, withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 describe("payment gateway", () => {

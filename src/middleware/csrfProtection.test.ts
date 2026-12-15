@@ -1,6 +1,7 @@
 import express from "express";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
+import { NO_STORE_CACHE_CONTROL } from "./cacheControl";
 import {
 	CSRF_COOKIE,
 	CSRF_FIELD,
@@ -116,6 +117,7 @@ describe("csrfProtection middleware", () => {
 			.send({ [CSRF_FIELD]: VALID_TOKEN });
 
 		expect(res.status).toBe(403);
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 		expect(handled).not.toHaveBeenCalled();
 	});
 

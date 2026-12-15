@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
+import { withCsrfBody, withCsrfCookie } from "../tests/testHelpers";
 import {
 	NO_STORE_CACHE_CONTROL,
 	PUBLIC_PAGE_CACHE_CONTROL,
@@ -203,13 +204,19 @@ describe("cacheControl policy", () => {
 				fetch: createBackendFetch(),
 			});
 
-			const res = await request(app).post("/register").type("form").send({
-				forename: "Ada",
-				surname: "Lovelace",
-				email: "ada@example.com",
-				password: "password123",
-				confirmPassword: "different-password",
-			});
+			const res = await request(app)
+				.post("/register")
+				.set("Cookie", withCsrfCookie())
+				.type("form")
+				.send(
+					withCsrfBody({
+						forename: "Ada",
+						surname: "Lovelace",
+						email: "ada@example.com",
+						password: "password123",
+						confirmPassword: "different-password",
+					}),
+				);
 
 			expect(res.status).toBe(400);
 			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
@@ -223,8 +230,9 @@ describe("cacheControl policy", () => {
 
 			const res = await request(app)
 				.post("/payment_gateway")
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({});
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(400);
 			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);

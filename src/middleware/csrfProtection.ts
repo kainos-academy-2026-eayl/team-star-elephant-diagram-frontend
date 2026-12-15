@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+import { NO_STORE_CACHE_CONTROL } from "./cacheControl";
 
 export const CSRF_COOKIE = "csrfToken";
 export const CSRF_FIELD = "_csrf";
@@ -61,7 +62,11 @@ export function csrfProtection({
 				!TOKEN_PATTERN.test(submittedToken) ||
 				!tokensMatch(cookieToken, submittedToken)
 			) {
-				res.status(403).type("text/plain").send("Invalid CSRF token");
+				res
+					.status(403)
+					.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+					.type("text/plain")
+					.send("Invalid CSRF token");
 				return;
 			}
 		}
