@@ -2047,4 +2047,27 @@ describe("anti-CSRF protection", () => {
 		expect(res.status).toBe(403);
 		expect(fetchApi).not.toHaveBeenCalled();
 	});
+
+	it("rejects cross-scheme http Origin on POST /basket when publicOrigin is https", async () => {
+		const fetchApi = vi.fn<typeof fetch>();
+		const res = await request(
+			createApp({
+				fetch: fetchApi,
+				publicOrigin:
+					"https://sed-frontend-dev.env-a.uksouth.azurecontainerapps.io",
+			}),
+		)
+			.post("/basket")
+			.set("Host", "sed-frontend-dev.env-a.uksouth.azurecontainerapps.io")
+			.set(
+				"Origin",
+				"http://sed-frontend-dev.env-a.uksouth.azurecontainerapps.io",
+			)
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
+			.type("form")
+			.send(withCsrfBody({ productId: "42", quantity: "1" }));
+
+		expect(res.status).toBe(403);
+		expect(fetchApi).not.toHaveBeenCalled();
+	});
 });

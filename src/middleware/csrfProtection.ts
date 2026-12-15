@@ -10,27 +10,49 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export interface CsrfProtectionOptions {
 	generateToken?: () => string;
+	publicOrigin?: string | undefined;
 }
 
 export const createCsrfToken = (): string => randomBytes(32).toString("hex");
 
-function isAllowedOrigin(req: Request): boolean {
+function parseConfiguredOrigin(publicOrigin?: string): string | undefined {
+	const trimmed = publicOrigin?.trim();
+	if (!trimmed) return undefined;
+	const parsed = new URL(trimmed);
+	if (
+		(parsed.protocol !== "https:" && parsed.protocol !== "http:") ||
+		parsed.username ||
+		parsed.password ||
+		parsed.pathname !== "/" ||
+		parsed.search ||
+		parsed.hash
+	) {
+		throw new Error(`Invalid publicOrigin: ${publicOrigin}`);
+	}
+	return parsed.origin;
+}
+
+function resolveExpectedOrigin(
+	req: Request,
+	configuredOrigin?: string,
+): string | undefined {
+	if (configuredOrigin) return configuredOrigin;
+	const host = req.get("host");
+	if (!host) return undefined;
+	try {
+		return new URL(`${req.protocol}://${host}`).origin;
+	} catch {
+		return undefined;
+	}
+}
+
+function isAllowedOrigin(req: Request, configuredOrigin?: string): boolean {
 	const origin = req.get("origin");
 	if (origin === undefined) return true;
-	const host = req.get("host");
-	if (!host) return false;
+	const expectedOrigin = resolveExpectedOrigin(req, configuredOrigin);
+	if (!expectedOrigin) return false;
 	try {
-		const parsedOrigin = new URL(origin);
-		if (
-			parsedOrigin.protocol !== "https:" &&
-			(req.secure || parsedOrigin.protocol !== "http:")
-		) {
-			return false;
-		}
-		return (
-			parsedOrigin.origin ===
-			new URL(`${parsedOrigin.protocol}//${host}`).origin
-		);
+		return new URL(origin).origin === expectedOrigin;
 	} catch {
 		return false;
 	}
@@ -72,12 +94,15 @@ function tokensMatch(expected: string, actual: string): boolean {
  */
 export function csrfProtection({
 	generateToken = createCsrfToken,
+	publicOrigin,
 }: CsrfProtectionOptions = {}) {
+	const configuredOrigin = parseConfiguredOrigin(publicOrigin);
+
 	return (req: Request, res: Response, next: NextFunction): void => {
 		const cookieToken = readSingleCookie(req, CSRF_COOKIE);
 
 		if (!SAFE_METHODS.has(req.method.toUpperCase())) {
-			if (!isAllowedOrigin(req)) {
+			if (!isAllowedOrigin(req, configuredOrigin)) {
 				res
 					.status(403)
 					.set("Cache-Control", NO_STORE_CACHE_CONTROL)

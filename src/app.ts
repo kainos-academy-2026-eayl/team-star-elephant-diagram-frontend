@@ -46,10 +46,12 @@ import { menuCategories } from "./siteMenu";
 export function createApp({
 	apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:3001",
 	trustedProxy = process.env.TRUSTED_PROXY,
+	publicOrigin = process.env.PUBLIC_ORIGIN,
 	fetch: fetchApi = fetch,
 }: {
 	apiBaseUrl?: string;
 	trustedProxy?: string;
+	publicOrigin?: string;
 	fetch?: typeof fetch;
 } = {}): Express {
 	const app = express();
@@ -105,7 +107,7 @@ export function createApp({
 	app.use(express.static("src/assets", { maxAge: STATIC_IMAGE_MAX_AGE }));
 	app.use(express.json({ limit: "100kb" }));
 	app.use(express.urlencoded({ extended: false, limit: "100kb" }));
-	app.use(csrfProtection());
+	app.use(csrfProtection({ publicOrigin }));
 	app.use("/admin", preventDuplicateSubmissions());
 
 	app.use(createPageRoutes(pageController));

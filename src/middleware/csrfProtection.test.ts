@@ -218,21 +218,100 @@ describe("csrfProtection middleware", () => {
 		expect(handled).toHaveBeenCalledTimes(1);
 	});
 
-	it.each(["https://shop.example", "http://shop.example"])(
-		"accepts POST from same-origin %s",
-		async (origin) => {
-			const { app, handled } = createFixture();
+	it("accepts POST from same-origin http when the request protocol is http", async () => {
+		const { app, handled } = createFixture();
 
-			const res = await request(app)
-				.post("/submit")
-				.set("Host", "shop.example")
-				.set("Origin", origin)
-				.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
-				.type("form")
-				.send({ [CSRF_FIELD]: VALID_TOKEN });
+		const res = await request(app)
+			.post("/submit")
+			.set("Host", "shop.example")
+			.set("Origin", "http://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
 
-			expect(res.status).toBe(200);
-			expect(handled).toHaveBeenCalledTimes(1);
+		expect(res.status).toBe(200);
+		expect(handled).toHaveBeenCalledTimes(1);
+	});
+
+	it("rejects a cross-scheme https Origin on an untrusted plain-http request even with spoofed X-Forwarded-Proto", async () => {
+		const { app, handled } = createFixture();
+
+		const res = await request(app)
+			.post("/submit")
+			.set("X-Forwarded-Proto", "https")
+			.set("Host", "shop.example")
+			.set("Origin", "https://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(res.status).toBe(403);
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+		expect(handled).not.toHaveBeenCalled();
+	});
+
+	it("accepts https Origin and rejects cross-scheme http Origin behind a trusted HTTPS proxy", async () => {
+		const { app, handled } = createFixture(undefined, { trustProxy: true });
+
+		const accepted = await request(app)
+			.post("/submit")
+			.set("X-Forwarded-Proto", "https")
+			.set("Host", "shop.example")
+			.set("Origin", "https://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(accepted.status).toBe(200);
+		expect(handled).toHaveBeenCalledTimes(1);
+
+		const rejected = await request(app)
+			.post("/submit")
+			.set("X-Forwarded-Proto", "https")
+			.set("Host", "shop.example")
+			.set("Origin", "http://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(rejected.status).toBe(403);
+		expect(rejected.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+		expect(handled).toHaveBeenCalledTimes(1);
+	});
+
+	it("uses explicit publicOrigin independently of req.secure and rejects cross-scheme http Origin", async () => {
+		const { app, handled } = createFixture({
+			publicOrigin: "https://shop.example",
+		});
+
+		const accepted = await request(app)
+			.post("/submit")
+			.set("Host", "shop.example")
+			.set("Origin", "https://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(accepted.status).toBe(200);
+		expect(handled).toHaveBeenCalledTimes(1);
+
+		const crossScheme = await request(app)
+			.post("/submit")
+			.set("Host", "shop.example")
+			.set("Origin", "http://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(crossScheme.status).toBe(403);
+		expect(crossScheme.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+		expect(handled).toHaveBeenCalledTimes(1);
+	});
+
+	it.each(["not-a-url", "ftp://shop.example", "https://shop.example/path"])(
+		"rejects invalid publicOrigin configuration %j",
+		(publicOrigin) => {
+			expect(() => csrfProtection({ publicOrigin })).toThrow();
 		},
 	);
 
@@ -259,20 +338,4 @@ describe("csrfProtection middleware", () => {
 			expect(handled).not.toHaveBeenCalled();
 		},
 	);
-
-	it("rejects an http Origin downgrade on a secure request", async () => {
-		const { app, handled } = createFixture(undefined, { trustProxy: true });
-
-		const res = await request(app)
-			.post("/submit")
-			.set("X-Forwarded-Proto", "https")
-			.set("Host", "shop.example")
-			.set("Origin", "http://shop.example")
-			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
-			.type("form")
-			.send({ [CSRF_FIELD]: VALID_TOKEN });
-
-		expect(res.status).toBe(403);
-		expect(handled).not.toHaveBeenCalled();
-	});
 });

@@ -264,8 +264,10 @@ keep the staff login form visible with HTTP 401 and an accessible
 "Invalid email or password" error, without redisplaying the password.
 When deployed behind a TLS-terminating reverse proxy, set `TRUSTED_PROXY` to
 the proxy's IP address or CIDR (comma-separated for multiple proxies) so HTTPS
-origin checks use the forwarded protocol. Only trust the actual proxy addresses
-and prevent untrusted clients from connecting directly to the frontend.
+origin checks use the forwarded protocol, or set `PUBLIC_ORIGIN` (for example,
+`https://shop.example`) to fix the expected public origin explicitly. Only trust
+the actual proxy addresses and prevent untrusted clients from connecting
+directly to the frontend.
 
 FinanceManager staff use the same `/admin` page with a read-only finance
 dashboard: all-time revenue, total orders and pending orders. Revenue excludes
