@@ -12,9 +12,15 @@ import {
 const VALID_TOKEN = "a".repeat(64);
 const OTHER_TOKEN = "b".repeat(64);
 
-function createFixture(options?: CsrfProtectionOptions) {
+function createFixture(
+	options?: CsrfProtectionOptions,
+	{ trustProxy = false }: { trustProxy?: boolean } = {},
+) {
 	const handled = vi.fn();
 	const app = express();
+	if (trustProxy) {
+		app.set("trust proxy", true);
+	}
 	app.use(express.urlencoded({ extended: false }));
 	app.use(express.json());
 	app.use(csrfProtection(options));
@@ -40,30 +46,36 @@ function createFixture(options?: CsrfProtectionOptions) {
 }
 
 describe("csrfProtection middleware", () => {
-	it("issues a random HttpOnly SameSite=Lax cookie and exposes res.locals.csrfToken on GET", async () => {
+	it("issues a host-only Secure HttpOnly SameSite=Lax __Host- cookie with no-store on GET", async () => {
 		const { app } = createFixture({ generateToken: () => VALID_TOKEN });
 
 		const res = await request(app).get("/form");
 
 		expect(res.status).toBe(200);
 		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+		expect(CSRF_COOKIE).toBe("__Host-csrfToken");
 		const setCookie = res.headers["set-cookie"]?.[0] ?? "";
 		expect(setCookie).toContain(`${CSRF_COOKIE}=${VALID_TOKEN}`);
 		expect(setCookie).toContain("HttpOnly");
 		expect(setCookie).toContain("SameSite=Lax");
+		expect(setCookie).toContain("Secure");
 		expect(setCookie).toContain("Path=/");
-		expect(setCookie).not.toContain("Secure");
+		expect(setCookie).not.toMatch(/;\s*Domain=/i);
 	});
 
-	it("marks the CSRF cookie Secure when secure option is true", async () => {
-		const { app } = createFixture({
-			generateToken: () => VALID_TOKEN,
-			secure: true,
-		});
+	it("ignores a legacy parent-domain csrfToken cookie and mints a fresh __Host- cookie", async () => {
+		const { app } = createFixture({ generateToken: () => VALID_TOKEN });
 
-		const res = await request(app).get("/form");
+		const res = await request(app)
+			.get("/form")
+			.set("Cookie", `csrfToken=${OTHER_TOKEN}`);
 
-		expect(res.headers["set-cookie"]?.[0]).toContain("Secure");
+		expect(res.status).toBe(200);
+		expect(res.body.csrfToken).toBe(VALID_TOKEN);
+		expect(res.headers["set-cookie"]?.[0]).toContain(
+			`${CSRF_COOKIE}=${VALID_TOKEN}`,
+		);
 	});
 
 	it("reuses an existing valid CSRF cookie without setting a new one", async () => {
@@ -204,5 +216,63 @@ describe("csrfProtection middleware", () => {
 			.send({ [CSRF_FIELD]: VALID_TOKEN });
 		expect(accepted.status).toBe(200);
 		expect(handled).toHaveBeenCalledTimes(1);
+	});
+
+	it.each(["https://shop.example", "http://shop.example"])(
+		"accepts POST from same-origin %s",
+		async (origin) => {
+			const { app, handled } = createFixture();
+
+			const res = await request(app)
+				.post("/submit")
+				.set("Host", "shop.example")
+				.set("Origin", origin)
+				.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+				.type("form")
+				.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+			expect(res.status).toBe(200);
+			expect(handled).toHaveBeenCalledTimes(1);
+		},
+	);
+
+	it.each([
+		"https://evil.example",
+		"https://attacker.other-env.uksouth.azurecontainerapps.io",
+		"null",
+		"",
+	])(
+		"rejects POST with cross-origin or invalid Origin %j even when tokens match",
+		async (origin) => {
+			const { app, handled } = createFixture();
+
+			const res = await request(app)
+				.post("/submit")
+				.set("Host", "sed-frontend.my-env.uksouth.azurecontainerapps.io")
+				.set("Origin", origin)
+				.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+				.type("form")
+				.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+			expect(res.status).toBe(403);
+			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+			expect(handled).not.toHaveBeenCalled();
+		},
+	);
+
+	it("rejects an http Origin downgrade on a secure request", async () => {
+		const { app, handled } = createFixture(undefined, { trustProxy: true });
+
+		const res = await request(app)
+			.post("/submit")
+			.set("X-Forwarded-Proto", "https")
+			.set("Host", "shop.example")
+			.set("Origin", "http://shop.example")
+			.set("Cookie", `${CSRF_COOKIE}=${VALID_TOKEN}`)
+			.type("form")
+			.send({ [CSRF_FIELD]: VALID_TOKEN });
+
+		expect(res.status).toBe(403);
+		expect(handled).not.toHaveBeenCalled();
 	});
 });

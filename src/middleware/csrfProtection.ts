@@ -2,7 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { NO_STORE_CACHE_CONTROL } from "./cacheControl";
 
-export const CSRF_COOKIE = "csrfToken";
+export const CSRF_COOKIE = "__Host-csrfToken";
 export const CSRF_FIELD = "_csrf";
 
 const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
@@ -10,10 +10,31 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export interface CsrfProtectionOptions {
 	generateToken?: () => string;
-	secure?: boolean;
 }
 
 export const createCsrfToken = (): string => randomBytes(32).toString("hex");
+
+function isAllowedOrigin(req: Request): boolean {
+	const origin = req.get("origin");
+	if (origin === undefined) return true;
+	const host = req.get("host");
+	if (!host) return false;
+	try {
+		const parsedOrigin = new URL(origin);
+		if (
+			parsedOrigin.protocol !== "https:" &&
+			(req.secure || parsedOrigin.protocol !== "http:")
+		) {
+			return false;
+		}
+		return (
+			parsedOrigin.origin ===
+			new URL(`${parsedOrigin.protocol}//${host}`).origin
+		);
+	} catch {
+		return false;
+	}
+}
 
 function readSingleCookie(req: Request, name: string): string | undefined {
 	const matches = (req.get("cookie") ?? "")
@@ -44,17 +65,27 @@ function tokensMatch(expected: string, actual: string): boolean {
 
 /**
  * Stateless Double-Submit Cookie CSRF protection:
- * - Ensures every request has a random 256-bit CSRF cookie and exposes it via `res.locals.csrfToken`.
- * - Rejects state-changing requests unless the submitted `_csrf` field matches the cookie.
+ * - Issues a host-only Secure `__Host-` CSRF cookie (preventing parent-domain cookie injection
+ *   from sibling subdomains) and exposes it via `res.locals.csrfToken`.
+ * - Rejects state-changing requests with a cross-origin `Origin` header or without a matching
+ *   `_csrf` form field and cookie.
  */
 export function csrfProtection({
 	generateToken = createCsrfToken,
-	secure,
 }: CsrfProtectionOptions = {}) {
 	return (req: Request, res: Response, next: NextFunction): void => {
 		const cookieToken = readSingleCookie(req, CSRF_COOKIE);
 
 		if (!SAFE_METHODS.has(req.method.toUpperCase())) {
+			if (!isAllowedOrigin(req)) {
+				res
+					.status(403)
+					.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+					.type("text/plain")
+					.send("Invalid request origin");
+				return;
+			}
+
 			const submittedToken = readSubmittedToken(req);
 			if (
 				!cookieToken ||
@@ -73,12 +104,15 @@ export function csrfProtection({
 
 		const token = cookieToken ?? generateToken();
 		if (!cookieToken) {
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			res.cookie(CSRF_COOKIE, token, {
 				httpOnly: true,
 				// Lax keeps the cookie on top-level cross-site GET links (e.g. password reset emails)
 				// while blocking cross-site POST submissions.
 				sameSite: "lax",
-				secure: secure ?? (req.secure || process.env.NODE_ENV === "production"),
+				// Required by the __Host- cookie prefix (Secure, Path=/, no Domain) so sibling
+				// subdomains cannot plant a parent-domain CSRF cookie.
+				secure: true,
 				path: "/",
 			});
 		}

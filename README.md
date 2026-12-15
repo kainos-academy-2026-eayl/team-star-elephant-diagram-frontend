@@ -211,27 +211,25 @@ standard browser defaults.
 
 ### Caching policy (`Cache-Control`)
 
-Responses apply explicit `Cache-Control` headers by sensitivity (see
+Responses apply explicit `Cache-Control` headers by resource type (see
 `src/middleware/cacheControl.ts`):
 
-- **Sensitive and authenticated routes** (`/login`, `/admin/login`, `/register`,
-  `/logout`, `/forgot-password`, `/reset-password`, `/profile`, `/basket`,
-  `/checkout`, `/payment_gateway`, `/admin/*`, `/admin/inventory/*`, `/health`,
-  unmatched `404` responses, and any authenticated or error response on public
-  pages): `Cache-Control: no-store, no-cache, must-revalidate`.
-- **Public anonymous pages**: `GET /` and `GET /products` (`200`) return
-  `Cache-Control: public, max-age=60` with `Vary: Cookie, Authorization`;
-  `GET /products/:productId` (`200`) returns `Cache-Control: public, no-cache`
-  with `Vary: Cookie, Authorization` so live stock counts stay accurate via ETag
-  revalidation.
-- **Static assets** (unhashed filenames): CSS and JS use
-  `Cache-Control: public, max-age=3600` (`1h`); images use
+- **All server-rendered HTML, API/health, and error responses** (`/`, `/products`,
+  `/products/:productId`, `/login`, `/admin/login`, `/register`, `/logout`,
+  `/forgot-password`, `/reset-password`, `/profile`, `/basket`, `/checkout`,
+  `/payment_gateway`, `/admin/*`, `/admin/inventory/*`, `/health`, and
+  unmatched `404` responses): `Cache-Control: no-store, no-cache, must-revalidate`.
+  Storefront pages also use `no-store` because global CSRF middleware issues a
+  per-user `__Host-csrfToken` cookie (and `/products/:productId` embeds `_csrf`
+  in the add-to-basket form).
+- **Static assets** (unhashed filenames, served before CSRF middleware): CSS and
+  JS use `Cache-Control: public, max-age=3600` (`1h`); images use
   `Cache-Control: public, max-age=86400` (`1d`).
 
-In OWASP ZAP baseline scans, informational alerts are expected and accepted for
-ZAP 10015 on intentionally public HTML pages (`/`, `/products`) and ZAP 10049
-categorisations (`Non-Storable` on sensitive routes and 404s; `Storable and
-Cacheable` on public pages and static assets).
+In OWASP ZAP baseline scans, this resolves ZAP 10015 (`Re-examine Cache-control
+Directives`) across all HTML pages; informational ZAP 10049 categorisations
+remain expected (`Non-Storable` on HTML/dynamic routes and 404s; `Storable and
+Cacheable` on static assets).
 
 Customer login is at `/login`, staff login at `/admin/login`. The frontend
 stores access and refresh credentials in Secure, HttpOnly, SameSite=Strict
