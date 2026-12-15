@@ -3,6 +3,7 @@ import express from "express";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthController } from "../../controllers/authController";
+import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
 import { createAuthRoutes } from "../../routes/authRoutes";
 
 function createStub() {
@@ -127,7 +128,7 @@ describe("createAuthRoutes", () => {
 		] as const)("%s %s sets no-store and no-referrer", async (method, path) => {
 			const response = await request(app)[method](path);
 
-			expect(response.headers["cache-control"]).toBe("no-store");
+			expect(response.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 			expect(response.headers["referrer-policy"]).toBe("no-referrer");
 		});
 
@@ -142,13 +143,15 @@ describe("createAuthRoutes", () => {
 		it.each([
 			["get", "/login"],
 			["get", "/admin/login"],
+			["get", "/register"],
 			["post", "/login"],
 			["post", "/admin/login"],
 			["post", "/logout"],
-		] as const)("%s %s sets Cache-Control: no-store", async (method, path) => {
+			["post", "/register"],
+		] as const)("%s %s sets no-store Cache-Control", async (method, path) => {
 			const response = await request(app)[method](path);
 
-			expect(response.headers["cache-control"]).toBe("no-store");
+			expect(response.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 		});
 
 		it.each(["/login", "/admin/login", "/logout"])(

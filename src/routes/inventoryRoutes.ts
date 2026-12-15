@@ -1,10 +1,11 @@
 import { Router } from "express";
 import type { InventoryController } from "../controllers/inventoryController";
+import { noStore } from "../middleware/cacheControl";
 import { createRateLimiter } from "../middleware/rateLimiter";
 
 export function createInventoryRoutes(controller: InventoryController): Router {
 	const router = Router();
-	router.use("/admin/inventory", createRateLimiter(60));
+	router.use("/admin/inventory", noStore, createRateLimiter(60));
 	router.get("/admin/inventory", controller.list);
 	router.get("/admin/inventory/new", controller.createForm);
 	router.post("/admin/inventory", controller.create);

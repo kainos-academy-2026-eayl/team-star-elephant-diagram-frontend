@@ -12,6 +12,12 @@ import { ProductController } from "./controllers/productController";
 import { ProfileController } from "./controllers/profileController";
 import { CSRF_FIELD, csrfProtection } from "./middleware/csrfProtection";
 import {
+	NO_STORE_CACHE_CONTROL,
+	STATIC_ASSET_MAX_AGE,
+	STATIC_IMAGE_MAX_AGE,
+	setStaticPageCacheControl,
+} from "./middleware/cacheControl";
+import {
 	createSubmissionToken,
 	preventDuplicateSubmissions,
 	SUBMISSION_FIELD,
@@ -89,9 +95,14 @@ export function createApp({
 
 	app.set("view engine", "njk");
 
-	app.use(express.static("src/pages"));
-	app.use(express.static("src/styles"));
-	app.use(express.static("src/assets"));
+	app.use(
+		express.static("src/pages", {
+			maxAge: STATIC_ASSET_MAX_AGE,
+			setHeaders: setStaticPageCacheControl,
+		}),
+	);
+	app.use(express.static("src/styles", { maxAge: STATIC_ASSET_MAX_AGE }));
+	app.use(express.static("src/assets", { maxAge: STATIC_IMAGE_MAX_AGE }));
 	app.use(express.json({ limit: "100kb" }));
 	app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 	app.use(csrfProtection());
@@ -109,7 +120,11 @@ export function createApp({
 
 	// Handle unmatched routes before Express's finalhandler, which overwrites CSP with "default-src 'none'".
 	app.use((_req, res) => {
-		res.status(404).type("text/plain").send("Not Found");
+		res
+			.status(404)
+			.set("Cache-Control", NO_STORE_CACHE_CONTROL)
+			.type("text/plain")
+			.send("Not Found");
 	});
 
 	return app;

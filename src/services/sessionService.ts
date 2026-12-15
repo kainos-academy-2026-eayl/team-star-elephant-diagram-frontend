@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { type BackendApi, BackendApiError } from "../backendApi";
+import { NO_STORE_CACHE_CONTROL } from "../middleware/cacheControl";
 
 export interface LoginResponse {
 	accessToken: string;
@@ -80,9 +81,9 @@ export class SessionService {
 		body?: Record<string, string | number>,
 		method?: string,
 	): Promise<Result> {
-		res.set("Cache-Control", "no-store");
 		const renewed = this.renewedForRequest.get(req);
 		if (renewed) {
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			return this.requestWithCredentials(
 				path,
 				req,
@@ -97,6 +98,7 @@ export class SessionService {
 			this.refreshedAccess.get(req) ?? req.get("authorization");
 		const access = cookieValue(req, "accessToken");
 		if (authorization || access) {
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			try {
 				return await this.api.request<Result>(
 					path,
@@ -126,6 +128,7 @@ export class SessionService {
 		}
 		const refresh = cookieValue(req, "refreshToken");
 		if (!refresh) throw new BackendApiError(401, "Please log in.");
+		res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 		let operation = this.refreshOperations.get(refresh);
 		if (!operation) {
 			operation = {
@@ -344,7 +347,7 @@ export class SessionService {
 		res: Response,
 		credentials: { result: LoginResponse; cookies: string[] },
 	): void {
-		res.set("Cache-Control", "no-store");
+		res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 		res.cookie("accessToken", credentials.result.accessToken, {
 			...COOKIE_OPTIONS,
 			maxAge: credentials.result.expiresIn * 1000,

@@ -45,7 +45,7 @@ describe("payment gateway", () => {
 			Authorization: ["Bearer", "access-one"].join(" "),
 			Cookie: "basketId=basket-one",
 		});
-		expect(res.headers["cache-control"]).toBe("no-store");
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 	});
 
 	it.each([

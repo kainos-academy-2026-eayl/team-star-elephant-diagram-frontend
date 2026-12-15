@@ -208,6 +208,31 @@ that disables camera, microphone, geolocation, Payment Request API, and USB
 access. The frontend does not use these browser capabilities; payment is
 submitted through a regular HTML form. Other browser features keep their
 standard browser defaults.
+
+### Caching policy (`Cache-Control`)
+
+Responses apply explicit `Cache-Control` headers by sensitivity (see
+`src/middleware/cacheControl.ts`):
+
+- **Sensitive and authenticated routes** (`/login`, `/admin/login`, `/register`,
+  `/logout`, `/forgot-password`, `/reset-password`, `/profile`, `/basket`,
+  `/checkout`, `/payment_gateway`, `/admin/*`, `/admin/inventory/*`, `/health`,
+  unmatched `404` responses, and any authenticated or error response on public
+  pages): `Cache-Control: no-store, no-cache, must-revalidate`.
+- **Public anonymous pages**: `GET /` and `GET /products` (`200`) return
+  `Cache-Control: public, max-age=60` with `Vary: Cookie, Authorization`;
+  `GET /products/:productId` (`200`) returns `Cache-Control: public, no-cache`
+  with `Vary: Cookie, Authorization` so live stock counts stay accurate via ETag
+  revalidation.
+- **Static assets** (unhashed filenames): CSS and JS use
+  `Cache-Control: public, max-age=3600` (`1h`); images use
+  `Cache-Control: public, max-age=86400` (`1d`).
+
+In OWASP ZAP baseline scans, informational alerts are expected and accepted for
+ZAP 10015 on intentionally public HTML pages (`/`, `/products`) and ZAP 10049
+categorisations (`Non-Storable` on sensitive routes and 404s; `Storable and
+Cacheable` on public pages and static assets).
+
 Customer login is at `/login`, staff login at `/admin/login`. The frontend
 stores access and refresh credentials in Secure, HttpOnly, SameSite=Strict
 cookies, preserves refresh expiry, and sends access tokens to the backend in

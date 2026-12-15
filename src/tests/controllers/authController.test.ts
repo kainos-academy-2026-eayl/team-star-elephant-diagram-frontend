@@ -40,7 +40,7 @@ describe("auth", () => {
 		const res = await request(app).get(`/reset-password?token=${token}`);
 		expect(readdirSync("src/pages")).toContain("reset-password.njk");
 		expect(res.status).toBe(200);
-		expect(res.headers["cache-control"]).toBe("no-store");
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 		expect(res.headers["referrer-policy"]).toBe("no-referrer");
 		expect(res.text).toContain(`name="token" value="${token}"`);
 		expect(res.text).toContain('autocomplete="new-password"');

@@ -367,7 +367,7 @@ describe("app", () => {
 			expect(res.text).toContain(
 				'<a href="/admin/baskets" class="active" aria-current="page">Baskets</a>',
 			);
-			expect(res.headers["cache-control"]).toBe("no-store");
+			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 			expect(String(fetchApi.mock.calls[0]?.[0])).toBe(
 				"http://backend:4000/admin/baskets",
 			);
@@ -473,7 +473,7 @@ describe("app", () => {
 			expect(res.text).toContain(
 				'href="/admin/baskets" class="admin-back-link"',
 			);
-			expect(res.headers["cache-control"]).toBe("no-store");
+			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 			expect(String(fetchApi.mock.calls[0]?.[0])).toBe(
 				"http://backend:4000/admin/baskets/123",
 			);
@@ -1789,7 +1789,7 @@ describe("app", () => {
 		const res = await request(app).get(`/reset-password?token=${token}`);
 		expect(readdirSync("src/pages")).toContain("reset-password.njk");
 		expect(res.status).toBe(200);
-		expect(res.headers["cache-control"]).toBe("no-store");
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 		expect(res.headers["referrer-policy"]).toBe("no-referrer");
 		expect(res.text).toContain(`name="token" value="${token}"`);
 		expect(res.text).toContain('autocomplete="new-password"');
