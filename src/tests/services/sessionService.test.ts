@@ -41,10 +41,13 @@ describe("persistent authentication", () => {
 		"accepts same-origin HTTPS login at %s",
 		async (path) => {
 			const api = vi.fn<typeof fetch>().mockResolvedValueOnce(credentials());
-			const result = await request(createApp({ fetch: api }))
+			const result = await request(
+				createApp({ fetch: api, trustedProxy: "loopback" }),
+			)
 				.post(path)
 				.set("Host", "localhost:3000")
 				.set("Origin", "https://localhost:3000")
+				.set("X-Forwarded-Proto", "https")
 				.set("Cookie", withCsrfCookie())
 				.type("form")
 				.send(

@@ -10,6 +10,7 @@ services:
         PORT: ${FRONTEND_PORT:-3000}
         NODE_ENV: ${NODE_ENV:-production}
         TRUSTED_PROXY: ${TRUSTED_PROXY:-}
+        PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
         # Serve HTTPS with the frontend's local dev certs (matches the
         # https://localhost:3000 FRONTEND_BASE_URL). Set FRONTEND_TLS_CERT_FILE
         # and FRONTEND_TLS_KEY_FILE to empty in .env for plain HTTP.

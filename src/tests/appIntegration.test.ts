@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import { NO_STORE_CACHE_CONTROL } from "../middleware/cacheControl";
+import { CSRF_COOKIE } from "../middleware/csrfProtection";
 import { withCsrfBody, withCsrfCookie } from "./testHelpers";
 
 const app = createApp();
@@ -1866,6 +1867,8 @@ describe("app", () => {
 });
 
 describe("anti-CSRF protection", () => {
+	const csrfCookiePattern = new RegExp(`^${CSRF_COOKIE}=([0-9a-f]{64});`);
+
 	it.each([
 		"/login",
 		"/admin/login",
@@ -1873,19 +1876,21 @@ describe("anti-CSRF protection", () => {
 		"/forgot-password",
 		`/reset-password?token=${"a".repeat(64)}`,
 	])(
-		"renders a hidden _csrf input matching the csrfToken cookie on %s",
+		"renders a hidden _csrf input matching the __Host-csrfToken cookie on %s",
 		async (path) => {
 			const res = await request(createApp()).get(path);
 
 			expect(res.status).toBe(200);
 			const setCookies = [res.headers["set-cookie"] ?? []].flat();
 			const setCookie = setCookies.find((cookie) =>
-				cookie.startsWith("csrfToken="),
+				cookie.startsWith(`${CSRF_COOKIE}=`),
 			);
 			expect(setCookie).toBeDefined();
 			expect(setCookie).toContain("HttpOnly");
 			expect(setCookie).toContain("SameSite=Lax");
-			const token = /^csrfToken=([0-9a-f]{64});/.exec(setCookie ?? "")?.[1];
+			expect(setCookie).toContain("Secure");
+			expect(setCookie).not.toMatch(/;\s*Domain=/i);
+			const token = csrfCookiePattern.exec(setCookie ?? "")?.[1];
 			expect(token).toBeDefined();
 			expect(res.text).toContain(
 				`<input type="hidden" name="_csrf" value="${token}">`,
@@ -1903,11 +1908,11 @@ describe("anti-CSRF protection", () => {
 
 		const page = await client.get("/login");
 		const setCookie = page.headers["set-cookie"]?.[0] ?? "";
-		const token = /^csrfToken=([0-9a-f]{64});/.exec(setCookie)?.[1] ?? "";
+		const token = csrfCookiePattern.exec(setCookie)?.[1] ?? "";
 
 		const failed = await client
 			.post("/login")
-			.set("Cookie", `csrfToken=${token}`)
+			.set("Cookie", `${CSRF_COOKIE}=${token}`)
 			.type("form")
 			.send({ _csrf: token, email: "ada@example.com", password: "wrong" });
 
@@ -1927,7 +1932,7 @@ describe("anti-CSRF protection", () => {
 
 		const submitted = await client
 			.post("/login")
-			.set("Cookie", `csrfToken=${token}`)
+			.set("Cookie", `${CSRF_COOKIE}=${token}`)
 			.type("form")
 			.send({
 				_csrf: token,
@@ -2028,4 +2033,41 @@ describe("anti-CSRF protection", () => {
 			expect(fetchApi).not.toHaveBeenCalled();
 		},
 	);
+
+	it("rejects same-site cross-origin POST /basket even with matching CSRF tokens", async () => {
+		const fetchApi = vi.fn<typeof fetch>();
+		const res = await request(createApp({ fetch: fetchApi }))
+			.post("/basket")
+			.set("Host", "sed-frontend-dev.env-a.uksouth.azurecontainerapps.io")
+			.set("Origin", "https://evil-app.env-b.uksouth.azurecontainerapps.io")
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
+			.type("form")
+			.send(withCsrfBody({ productId: "42", quantity: "1" }));
+
+		expect(res.status).toBe(403);
+		expect(fetchApi).not.toHaveBeenCalled();
+	});
+
+	it("rejects cross-scheme http Origin on POST /basket when publicOrigin is https", async () => {
+		const fetchApi = vi.fn<typeof fetch>();
+		const res = await request(
+			createApp({
+				fetch: fetchApi,
+				publicOrigin:
+					"https://sed-frontend-dev.env-a.uksouth.azurecontainerapps.io",
+			}),
+		)
+			.post("/basket")
+			.set("Host", "sed-frontend-dev.env-a.uksouth.azurecontainerapps.io")
+			.set(
+				"Origin",
+				"http://sed-frontend-dev.env-a.uksouth.azurecontainerapps.io",
+			)
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
+			.type("form")
+			.send(withCsrfBody({ productId: "42", quantity: "1" }));
+
+		expect(res.status).toBe(403);
+		expect(fetchApi).not.toHaveBeenCalled();
+	});
 });

@@ -4,8 +4,6 @@ import { createApp } from "../app";
 import { withCsrfBody, withCsrfCookie } from "../tests/testHelpers";
 import {
 	NO_STORE_CACHE_CONTROL,
-	PUBLIC_PAGE_CACHE_CONTROL,
-	PUBLIC_REVALIDATE_CACHE_CONTROL,
 	STATIC_IMAGE_CACHE_CONTROL,
 } from "./cacheControl";
 
@@ -48,14 +46,10 @@ function createBackendFetch(overrides?: (url: string) => Response | undefined) {
 }
 
 describe("cacheControl policy", () => {
-	describe("public pages", () => {
-		it.each([
-			["/", PUBLIC_PAGE_CACHE_CONTROL],
-			["/products", PUBLIC_PAGE_CACHE_CONTROL],
-			["/products/7", PUBLIC_REVALIDATE_CACHE_CONTROL],
-		] as const)(
-			"caches anonymous 200 responses for %s with %s and Vary",
-			async (path, expectedCacheControl) => {
+	describe("HTML storefront pages", () => {
+		it.each(["/", "/products", "/products/7"] as const)(
+			"disables caching for anonymous first visits to %s (when issuing a CSRF cookie)",
+			async (path) => {
 				const app = createApp({
 					apiBaseUrl: "http://backend.test",
 					fetch: createBackendFetch(),
@@ -64,8 +58,24 @@ describe("cacheControl policy", () => {
 				const res = await request(app).get(path);
 
 				expect(res.status).toBe(200);
-				expect(res.headers["cache-control"]).toBe(expectedCacheControl);
-				expect(res.headers.vary).toBe("Cookie, Authorization");
+				expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+			},
+		);
+
+		it.each(["/", "/products", "/products/7"] as const)(
+			"disables caching for anonymous repeat visits to %s (with an existing CSRF cookie)",
+			async (path) => {
+				const app = createApp({
+					apiBaseUrl: "http://backend.test",
+					fetch: createBackendFetch(),
+				});
+
+				const res = await request(app)
+					.get(path)
+					.set("Cookie", withCsrfCookie());
+
+				expect(res.status).toBe(200);
+				expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
 			},
 		);
 
@@ -79,11 +89,10 @@ describe("cacheControl policy", () => {
 
 				const res = await request(app)
 					.get(path)
-					.set("Cookie", "accessToken=access-one");
+					.set("Cookie", withCsrfCookie("accessToken=access-one"));
 
 				expect(res.status).toBe(200);
 				expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
-				expect(res.headers.vary).toBe("Cookie, Authorization");
 			},
 		);
 
@@ -101,11 +110,10 @@ describe("cacheControl policy", () => {
 
 			const res = await request(app)
 				.get("/")
-				.set("Cookie", "accessToken=expired-token");
+				.set("Cookie", withCsrfCookie("accessToken=expired-token"));
 
 			expect(res.status).toBe(200);
 			expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
-			expect(res.headers.vary).toBe("Cookie, Authorization");
 		});
 
 		it.each([
@@ -164,6 +172,7 @@ describe("cacheControl policy", () => {
 
 			expect(res.status).toBe(200);
 			expect(res.headers["cache-control"]).toBe(expected);
+			expect(res.headers["set-cookie"]).toBeUndefined();
 		});
 	});
 
