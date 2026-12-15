@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
+import { withCsrfBody, withCsrfCookie } from "./tests/testHelpers";
 
 const user = {
 	id: 7,
@@ -70,9 +71,9 @@ describe("permanent customer deletion", () => {
 			.post("/admin/users/7/delete")
 			.set("Host", "shop.example")
 			.set("Origin", "http://shop.example")
-			.set("Cookie", "accessToken=staff-access")
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
 			.type("form")
-			.send({ confirmDelete: "yes" });
+			.send(withCsrfBody({ confirmDelete: "yes" }));
 		expect(response.status).toBe(303);
 		expect(response.headers.location).toBe("/admin/users?deleted=1");
 		expect(String(fetchApi.mock.calls[0]?.[0])).toBe(
@@ -90,7 +91,9 @@ describe("permanent customer deletion", () => {
 			.post("/admin/users/7/delete")
 			.set("Host", "shop.example")
 			.set("Origin", "http://shop.example")
-			.set("Cookie", "accessToken=staff-access");
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+			.type("form")
+			.send(withCsrfBody());
 		expect(response.status).toBe(400);
 		expect(response.text).toContain("Confirm permanent deletion");
 		expect(fetchApi).not.toHaveBeenCalled();
@@ -104,8 +107,9 @@ describe("permanent customer deletion", () => {
 				.post("/admin/users/7/delete")
 				.set("Host", "shop.example")
 				.set("Origin", origin)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({ confirmDelete: "yes" });
+				.send(withCsrfBody({ confirmDelete: "yes" }));
 			expect(response.status).toBe(403);
 			expect(fetchApi).not.toHaveBeenCalled();
 		},
@@ -128,9 +132,9 @@ describe("permanent customer deletion", () => {
 				.post("/admin/users/7/delete")
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=staff-access")
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
 				.type("form")
-				.send({ confirmDelete: "yes" });
+				.send(withCsrfBody({ confirmDelete: "yes" }));
 			expect(response.status).toBe(expected);
 			expect(response.headers.location).toBe(location);
 			if (message) expect(response.text).toContain(message);

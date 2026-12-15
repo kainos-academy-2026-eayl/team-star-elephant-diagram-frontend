@@ -3,7 +3,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
 import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
-import { loginResponse } from "../testHelpers";
+import { loginResponse, withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 const app = createApp();
 
@@ -113,8 +113,9 @@ describe("auth", () => {
 				createApp({ apiBaseUrl: "http://backend:4000", fetch: fetchApi }),
 			)
 				.post(`/${page}`)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send(values);
+				.send(withCsrfBody(values));
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(location);
 			const [url, options] = fetchApi.mock.calls[0] ?? [];
@@ -132,12 +133,15 @@ describe("auth", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/register")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				email: "ada@example.com",
-				password: "correct-horse",
-				confirmPassword: "different-password",
-			});
+			.send(
+				withCsrfBody({
+					email: "ada@example.com",
+					password: "correct-horse",
+					confirmPassword: "different-password",
+				}),
+			);
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("Passwords do not match.");
 		expect(fetchApi).not.toHaveBeenCalled();
@@ -154,15 +158,24 @@ describe("auth", () => {
 		for (let attempt = 0; attempt < 10; attempt++) {
 			const res = await client
 				.post("/login")
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({ email: "ada@example.com", password: "wrong-password" });
+				.send(
+					withCsrfBody({
+						email: "ada@example.com",
+						password: "wrong-password",
+					}),
+				);
 			expect(res.status).toBe(401);
 		}
 
 		const limited = await client
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com", password: "wrong-password" });
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "wrong-password" }),
+			);
 
 		expect(limited.status).toBe(429);
 		expect(fetchApi).toHaveBeenCalledTimes(10);
@@ -179,8 +192,14 @@ describe("auth", () => {
 			const login = (app: ReturnType<typeof createApp>) =>
 				request(app)
 					.post("/login")
+					.set("Cookie", withCsrfCookie())
 					.type("form")
-					.send({ email: "ada@example.com", password: "wrong-password" });
+					.send(
+						withCsrfBody({
+							email: "ada@example.com",
+							password: "wrong-password",
+						}),
+					);
 
 			vi.stubEnv("NODE_ENV", "development");
 			const raised = await login(createApp({ fetch: fetchApi }));
@@ -204,11 +223,14 @@ describe("auth", () => {
 			);
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(path)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({
-					email: "ada@example.com",
-					password: "wrong-password",
-				});
+				.send(
+					withCsrfBody({
+						email: "ada@example.com",
+						password: "wrong-password",
+					}),
+				);
 			expect(res.status).toBe(401);
 			expect(res.text).toContain("Invalid email or password");
 			expect(res.text).toContain('value="ada@example.com"');
@@ -226,12 +248,15 @@ describe("auth", () => {
 		const token = "a".repeat(64);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/reset-password")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				token,
-				password: "private-password",
-				confirmPassword: "different",
-			});
+			.send(
+				withCsrfBody({
+					token,
+					password: "private-password",
+					confirmPassword: "different",
+				}),
+			);
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("Passwords do not match.");
 		expect(res.text).toContain(`value="${token}"`);
@@ -253,13 +278,16 @@ describe("auth", () => {
 
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(path)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({
-					email: "ada@example.com",
-					token: "a".repeat(64),
-					password: "private-password",
-					confirmPassword: "private-password",
-				});
+				.send(
+					withCsrfBody({
+						email: "ada@example.com",
+						token: "a".repeat(64),
+						password: "private-password",
+						confirmPassword: "private-password",
+					}),
+				);
 			expect(res.status).toBe(400);
 			expect(res.text).toContain(error);
 			expect(res.text).not.toContain("private-password");
@@ -278,8 +306,9 @@ describe("auth", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/forgot-password")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ email: "ada@example.com" });
+			.send(withCsrfBody({ email: "ada@example.com" }));
 		expect(res.status).toBe(429);
 		expect(res.text).toContain("Too many password reset attempts.");
 		expect(res.text).not.toContain("temporarily unavailable");
@@ -297,13 +326,16 @@ describe("auth", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/register")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				forename: "<script>alert(1)</script>",
-				email: "ada@example.com",
-				password: "secret",
-				confirmPassword: "secret",
-			});
+			.send(
+				withCsrfBody({
+					forename: "<script>alert(1)</script>",
+					email: "ada@example.com",
+					password: "secret",
+					confirmPassword: "secret",
+				}),
+			);
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("Too short");
 		expect(res.text).not.toContain('value="secret"');
@@ -323,15 +355,18 @@ describe("auth", () => {
 					);
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post(path)
+					.set("Cookie", withCsrfCookie())
 					.type("form")
-					.send({
-						forename: "Ada",
-						surname: "Lovelace",
-						email: "ada@example.com",
-						token: "a".repeat(64),
-						password: "Password123",
-						confirmPassword: "Password123",
-					});
+					.send(
+						withCsrfBody({
+							forename: "Ada",
+							surname: "Lovelace",
+							email: "ada@example.com",
+							token: "a".repeat(64),
+							password: "Password123",
+							confirmPassword: "Password123",
+						}),
+					);
 				expect(res.status).toBe(400);
 				expect(res.text).toContain(error);
 				expect(res.text).not.toContain("Password123");
@@ -351,8 +386,14 @@ describe("auth", () => {
 				.mockRejectedValue(new Error("Connection refused"));
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(path)
+				.set("Cookie", withCsrfCookie())
 				.type("form")
-				.send({ password: "correct-horse", confirmPassword: "correct-horse" });
+				.send(
+					withCsrfBody({
+						password: "correct-horse",
+						confirmPassword: "correct-horse",
+					}),
+				);
 			expect(res.status).toBe(503);
 			expect(res.text).toContain("temporarily unavailable");
 			expect(res.text).not.toContain("Connection refused");
@@ -412,12 +453,15 @@ describe("admin login return path", () => {
 			.mockResolvedValueOnce(loginResponse());
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				email: "admin@example.com",
-				password: "correct-horse",
-				returnTo: "/admin/users?q=ada&page=2",
-			});
+			.send(
+				withCsrfBody({
+					email: "admin@example.com",
+					password: "correct-horse",
+					returnTo: "/admin/users?q=ada&page=2",
+				}),
+			);
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/admin/users?q=ada&page=2");
@@ -438,12 +482,15 @@ describe("admin login return path", () => {
 			.mockResolvedValueOnce(loginResponse());
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				email: "admin@example.com",
-				password: "correct-horse",
-				returnTo,
-			});
+			.send(
+				withCsrfBody({
+					email: "admin@example.com",
+					password: "correct-horse",
+					returnTo,
+				}),
+			);
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/admin");
@@ -457,12 +504,15 @@ describe("admin login return path", () => {
 			);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				email: "admin@example.com",
-				password: "wrong",
-				returnTo: "/admin/users/7",
-			});
+			.send(
+				withCsrfBody({
+					email: "admin@example.com",
+					password: "wrong",
+					returnTo: "/admin/users/7",
+				}),
+			);
 
 		expect(res.status).toBe(401);
 		expect(res.text).toContain(
@@ -482,12 +532,15 @@ describe("admin login return path", () => {
 			.mockResolvedValueOnce(loginResponse());
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/login")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				email: "ada@example.com",
-				password: "correct-horse",
-				returnTo: "/admin/users",
-			});
+			.send(
+				withCsrfBody({
+					email: "ada@example.com",
+					password: "correct-horse",
+					returnTo: "/admin/users",
+				}),
+			);
 		expect(res.headers.location).toBe("/products");
 	});
 });

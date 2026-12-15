@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
-import { loginResponse } from "../testHelpers";
+import { loginResponse, withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 describe("admin dashboard", () => {
 	it("loads admin dashboard data from the backend", async () => {
@@ -375,7 +375,9 @@ describe("admin user management", () => {
 				.get(path)
 				.set(
 					"Cookie",
-					"accessToken=expired-access; refreshToken=expired-refresh",
+					withCsrfCookie(
+						"accessToken=expired-access; refreshToken=expired-refresh",
+					),
 				);
 
 			expect(res.status).toBe(303);
@@ -476,8 +478,12 @@ describe("admin user management", () => {
 				.set("Origin", "http://shop.example")
 				.set(
 					"Cookie",
-					"accessToken=expired-access; refreshToken=current-refresh",
-				);
+					withCsrfCookie(
+						"accessToken=expired-access; refreshToken=current-refresh",
+					),
+				)
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toMatch(/^\/admin\/users\/7\?updated=/);
@@ -547,7 +553,9 @@ describe("admin user management", () => {
 			.post(`/admin/users/7/${action}`)
 			.set("Host", "shop.example")
 			.set("Origin", "http://shop.example")
-			.set("Cookie", "accessToken=staff-access");
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+			.type("form")
+			.send(withCsrfBody());
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -579,7 +587,9 @@ describe("admin user management", () => {
 				.set("Host", "shop.example")
 				.set("Origin", "https://shop.example")
 				.set("X-Forwarded-Proto", "https")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -595,7 +605,9 @@ describe("admin user management", () => {
 				.post(`/admin/users/7/${action}`)
 				.set("Host", "shop.example")
 				.set("Origin", "https://attacker.example")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(403);
 			expect(fetchApi).not.toHaveBeenCalled();
@@ -608,7 +620,9 @@ describe("admin user management", () => {
 			const fetchApi = vi.fn<typeof fetch>();
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post(`/admin/users/7/${action}`)
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(403);
 			expect(fetchApi).not.toHaveBeenCalled();
@@ -631,7 +645,10 @@ describe("admin user management", () => {
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/users/7/suspend")
 			.set("Host", "shop.example")
-			.set("Origin", "http://shop.example");
+			.set("Origin", "http://shop.example")
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(withCsrfBody());
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe(
@@ -648,7 +665,9 @@ describe("admin user management", () => {
 			.post("/admin/users/7/suspend")
 			.set("Host", "shop.example")
 			.set("Origin", "http://shop.example")
-			.set("Cookie", "accessToken=customer-access");
+			.set("Cookie", withCsrfCookie("accessToken=customer-access"))
+			.type("form")
+			.send(withCsrfBody());
 
 		expect(res.status).toBe(403);
 		expect(res.headers.location).toBeUndefined();
@@ -665,7 +684,9 @@ describe("admin user management", () => {
 			.post("/admin/users/7/suspend")
 			.set("Host", "shop.example")
 			.set("Origin", "http://shop.example")
-			.set("Cookie", "accessToken=staff-access");
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+			.type("form")
+			.send(withCsrfBody());
 
 		expect(res.status).toBe(303);
 		expect(res.headers.location).toBe("/admin/users/7?actionFailed=1");
@@ -694,7 +715,9 @@ describe("admin user management", () => {
 					.get(path)
 					.set(
 						"Cookie",
-						`accessToken=${customerToken}; refreshToken=customer-refresh`,
+						withCsrfCookie(
+							`accessToken=${customerToken}; refreshToken=customer-refresh`,
+						),
 					);
 
 				expect(res.status).toBe(303);
@@ -731,7 +754,7 @@ describe("admin user management", () => {
 				.mockResolvedValueOnce(jsonResponse({ error: "Forbidden" }, 403));
 			const res = await request(createApp({ fetch: fetchApi }))
 				.get("/admin")
-				.set("Cookie", "refreshToken=customer-refresh");
+				.set("Cookie", withCsrfCookie("refreshToken=customer-refresh"));
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe("/products");
@@ -753,7 +776,9 @@ describe("admin user management", () => {
 					.post(`/admin/users/7/${action}`)
 					.set("Host", "shop.example")
 					.set("Origin", "http://shop.example")
-					.set("Cookie", `accessToken=${customerToken}`);
+					.set("Cookie", withCsrfCookie(`accessToken=${customerToken}`))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toBe("/products");

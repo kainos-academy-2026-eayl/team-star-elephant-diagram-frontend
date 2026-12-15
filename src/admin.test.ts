@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
+import { withCsrfBody, withCsrfCookie } from "./tests/testHelpers";
 
 describe("admin", () => {
 	it("loads admin dashboard data from the backend", async () => {
@@ -812,7 +813,9 @@ describe("admin", () => {
 				.post(`/admin/users/7/${action}`)
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -843,7 +846,9 @@ describe("admin", () => {
 					.set("Host", "shop.example")
 					.set("Origin", "https://shop.example")
 					.set("X-Forwarded-Proto", "https")
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(303);
 				expect(res.headers.location).toBe(`/admin/users/7?updated=${updated}`);
@@ -859,7 +864,9 @@ describe("admin", () => {
 					.post(`/admin/users/7/${action}`)
 					.set("Host", "shop.example")
 					.set("Origin", "https://attacker.example")
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(403);
 				expect(fetchApi).not.toHaveBeenCalled();
@@ -872,7 +879,9 @@ describe("admin", () => {
 				const fetchApi = vi.fn<typeof fetch>();
 				const res = await request(createApp({ fetch: fetchApi }))
 					.post(`/admin/users/7/${action}`)
-					.set("Cookie", "accessToken=staff-access");
+					.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+					.type("form")
+					.send(withCsrfBody());
 
 				expect(res.status).toBe(403);
 				expect(fetchApi).not.toHaveBeenCalled();
@@ -895,7 +904,10 @@ describe("admin", () => {
 			const res = await request(createApp({ fetch: fetchApi }))
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
-				.set("Origin", "http://shop.example");
+				.set("Origin", "http://shop.example")
+				.set("Cookie", withCsrfCookie())
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe(
@@ -920,7 +932,9 @@ describe("admin", () => {
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=customer-access");
+				.set("Cookie", withCsrfCookie("accessToken=customer-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(403);
 			expect(res.headers.location).toBeUndefined();
@@ -937,7 +951,9 @@ describe("admin", () => {
 				.post("/admin/users/7/suspend")
 				.set("Host", "shop.example")
 				.set("Origin", "http://shop.example")
-				.set("Cookie", "accessToken=staff-access");
+				.set("Cookie", withCsrfCookie("accessToken=staff-access"))
+				.type("form")
+				.send(withCsrfBody());
 
 			expect(res.status).toBe(303);
 			expect(res.headers.location).toBe("/admin/users/7?actionFailed=1");

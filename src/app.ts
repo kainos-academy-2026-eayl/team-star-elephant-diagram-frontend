@@ -16,6 +16,7 @@ import {
 	STATIC_IMAGE_MAX_AGE,
 	setStaticPageCacheControl,
 } from "./middleware/cacheControl";
+import { CSRF_FIELD, csrfProtection } from "./middleware/csrfProtection";
 import {
 	createSubmissionToken,
 	preventDuplicateSubmissions,
@@ -87,6 +88,7 @@ export function createApp({
 		autoescape: true,
 		express: app,
 	});
+	templates.addGlobal("csrfField", CSRF_FIELD);
 	templates.addGlobal("submissionToken", createSubmissionToken);
 	templates.addGlobal("submissionField", SUBMISSION_FIELD);
 	templates.addGlobal("menuCategories", menuCategories);
@@ -103,6 +105,7 @@ export function createApp({
 	app.use(express.static("src/assets", { maxAge: STATIC_IMAGE_MAX_AGE }));
 	app.use(express.json({ limit: "100kb" }));
 	app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+	app.use(csrfProtection());
 	app.use("/admin", preventDuplicateSubmissions());
 
 	app.use(createPageRoutes(pageController));

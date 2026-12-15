@@ -5,6 +5,7 @@ import type {
 	InventoryPermissions,
 	InventoryProduct,
 } from "./models/inventory";
+import { withCsrfBody, withCsrfCookie } from "./tests/testHelpers";
 
 const all = { view: true, create: true, update: true, delete: true };
 const read = { view: true, create: false, update: false, delete: false };
@@ -108,9 +109,9 @@ function fixture(
 			.post(path)
 			.set("Host", "admin.test")
 			.set("Origin", "http://admin.test")
-			.set("Cookie", "accessToken=staff-access")
+			.set("Cookie", withCsrfCookie("accessToken=staff-access"))
 			.type("form")
-			.send(body);
+			.send(withCsrfBody(body));
 	return { app, fetchApi, dashboard, get, post };
 }
 
@@ -510,7 +511,9 @@ describe("admin inventory", () => {
 			.post("/admin/inventory/7/delete")
 			.set("Host", "admin.test")
 			.set("Origin", "http://evil.test")
-			.send({ confirmDelete: "yes" });
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(withCsrfBody({ confirmDelete: "yes" }));
 		expect(res.status).toBe(403);
 		expect(fetchApi).not.toHaveBeenCalled();
 	});

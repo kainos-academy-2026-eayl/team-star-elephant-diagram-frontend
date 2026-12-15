@@ -67,7 +67,7 @@
                             <td class="admin-table__action">
                                 <a href="{{ product.href }}" class="admin-btn admin-btn--ghost admin-btn--small">Details and history<span class="visually-hidden"> for {{ product.name }}</span></a>
                                 {% if inventoryPermissions.update %}<a href="{{ product.href }}/edit" class="admin-btn admin-btn--ghost admin-btn--small">Edit<span class="visually-hidden"> {{ product.name }}</span></a>{% endif %}
-                                {% if inventoryPermissions.delete %}{{ controls.deleteProduct(product) }}{% endif %}
+                                {% if inventoryPermissions.delete %}{{ controls.deleteProduct(product, csrfToken) }}{% endif %}
                             </td>
                         </tr>
                         {% else %}<tr><td colspan="7" class="admin-empty">No products found. Try changing the search or filters.</td></tr>{% endfor %}

@@ -2,7 +2,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app";
 import { NO_STORE_CACHE_CONTROL } from "../../middleware/cacheControl";
-import { loginResponse } from "../testHelpers";
+import { loginResponse, withCsrfBody, withCsrfCookie } from "../testHelpers";
 
 describe("payment gateway", () => {
 	const basket = {
@@ -67,7 +67,7 @@ describe("payment gateway", () => {
 				.mockResolvedValueOnce(new Response(JSON.stringify(profile)));
 			const res = await request(createApp({ fetch: fetchApi }))
 				.get("/payment_gateway")
-				.set("Cookie", cookie);
+				.set("Cookie", withCsrfCookie(cookie));
 
 			expect(res.status).toBe(200);
 			expect(res.text).toContain("123 Main St");
@@ -105,7 +105,7 @@ describe("payment gateway", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.get("/payment_gateway")
-			.set("Cookie", "refreshToken=expired-refresh");
+			.set("Cookie", withCsrfCookie("refreshToken=expired-refresh"));
 
 		expect(res.status).toBe(401);
 		expect(res.text).toContain("Please log in to complete payment");
@@ -125,19 +125,24 @@ describe("payment gateway", () => {
 			);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
-			.set("Cookie", "accessToken=expired-access; refreshToken=refresh-old")
+			.set(
+				"Cookie",
+				withCsrfCookie("accessToken=expired-access; refreshToken=refresh-old"),
+			)
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12/29",
-				cvc: "123",
-				useExistingAddress: "false",
-				fullName: "John Doe",
-				addressLine1: "123 Main St",
-				city: "London",
-				postcode: "SW1A 1AA",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12/29",
+					cvc: "123",
+					useExistingAddress: "false",
+					fullName: "John Doe",
+					addressLine1: "123 Main St",
+					city: "London",
+					postcode: "SW1A 1AA",
+				}),
+			);
 
 		expect(res.status).toBe(201);
 		expect(res.text).toContain("Payment complete. Your order is processing.");
@@ -189,8 +194,9 @@ describe("payment gateway", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({ nameOnCard: "John Doe" });
+			.send(withCsrfBody({ nameOnCard: "John Doe" }));
 
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("valid");
@@ -200,18 +206,21 @@ describe("payment gateway", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "invalid",
-				expiry: "12/25",
-				cvc: "123",
-				fullName: "John Doe",
-				addressLine1: "123 Main St",
-				city: "London",
-				postcode: "SW1A 1AA",
-				country: "UK",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "invalid",
+					expiry: "12/25",
+					cvc: "123",
+					fullName: "John Doe",
+					addressLine1: "123 Main St",
+					city: "London",
+					postcode: "SW1A 1AA",
+					country: "UK",
+				}),
+			);
 
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("valid card number");
@@ -221,18 +230,21 @@ describe("payment gateway", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12-25",
-				cvc: "123",
-				fullName: "John Doe",
-				addressLine1: "123 Main St",
-				city: "London",
-				postcode: "SW1A 1AA",
-				country: "UK",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12-25",
+					cvc: "123",
+					fullName: "John Doe",
+					addressLine1: "123 Main St",
+					city: "London",
+					postcode: "SW1A 1AA",
+					country: "UK",
+				}),
+			);
 
 		expect(res.status).toBe(400);
 		expect(res.text).toContain("expiry date");
@@ -242,18 +254,21 @@ describe("payment gateway", () => {
 		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
+			.set("Cookie", withCsrfCookie())
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12/25",
-				cvc: "123",
-				fullName: "John Doe",
-				addressLine1: "123 Main St",
-				city: "London",
-				postcode: "SW1A 1AA",
-				country: "UK",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12/25",
+					cvc: "123",
+					fullName: "John Doe",
+					addressLine1: "123 Main St",
+					city: "London",
+					postcode: "SW1A 1AA",
+					country: "UK",
+				}),
+			);
 
 		expect(res.status).toBe(401);
 		expect(res.text).toContain("Please log in to complete payment");
@@ -271,15 +286,17 @@ describe("payment gateway", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
-			.set("Cookie", "accessToken=access-one")
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12/25",
-				cvc: "123",
-				useExistingAddress: "true",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12/25",
+					cvc: "123",
+					useExistingAddress: "true",
+				}),
+			);
 
 		expect(res.status).toBe(409);
 		expect(res.text).toContain("Your reservation has expired");
@@ -305,15 +322,17 @@ describe("payment gateway", () => {
 			createApp({ apiBaseUrl: "http://backend:4000", fetch: fetchApi }),
 		)
 			.post("/payment_gateway")
-			.set("Cookie", "accessToken=access-one")
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12/25",
-				cvc: "123",
-				useExistingAddress: "true",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12/25",
+					cvc: "123",
+					useExistingAddress: "true",
+				}),
+			);
 
 		expect(res.status).toBe(201);
 		expect(res.text).toContain("Payment complete. Your order is processing.");
@@ -341,19 +360,21 @@ describe("payment gateway", () => {
 		);
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/payment_gateway")
-			.set("Cookie", "accessToken=access-one")
+			.set("Cookie", withCsrfCookie("accessToken=access-one"))
 			.type("form")
-			.send({
-				nameOnCard: "John Doe",
-				cardNumber: "4532015112830366",
-				expiry: "12/25",
-				cvc: "123",
-				fullName: "John Doe",
-				addressLine1: "123 Main St",
-				city: "London",
-				postcode: "SW1A 1AA",
-				country: "UK",
-			});
+			.send(
+				withCsrfBody({
+					nameOnCard: "John Doe",
+					cardNumber: "4532015112830366",
+					expiry: "12/25",
+					cvc: "123",
+					fullName: "John Doe",
+					addressLine1: "123 Main St",
+					city: "London",
+					postcode: "SW1A 1AA",
+					country: "UK",
+				}),
+			);
 
 		expect(res.status).toBe(201);
 		expect(res.text).toContain("Payment");
