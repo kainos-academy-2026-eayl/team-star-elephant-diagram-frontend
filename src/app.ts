@@ -10,13 +10,13 @@ import { PageController } from "./controllers/pageController";
 import { PaymentGatewayController } from "./controllers/paymentGatewayController";
 import { ProductController } from "./controllers/productController";
 import { ProfileController } from "./controllers/profileController";
-import { CSRF_FIELD, csrfProtection } from "./middleware/csrfProtection";
 import {
 	NO_STORE_CACHE_CONTROL,
 	STATIC_ASSET_MAX_AGE,
 	STATIC_IMAGE_MAX_AGE,
 	setStaticPageCacheControl,
 } from "./middleware/cacheControl";
+import { CSRF_FIELD, csrfProtection } from "./middleware/csrfProtection";
 import {
 	createSubmissionToken,
 	preventDuplicateSubmissions,
