@@ -117,6 +117,36 @@ jobs:
         env:
           ADMIN_SEED_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: npm run db:seed
+      - name: Generate test-only token secrets
+        run: |
+          for name in JWT_SECRET ADMIN_ACCESS_TOKEN_SECRET ADMIN_REFRESH_TOKEN_SECRET; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Start backend
+        working-directory: backend
+        env:
+          PORT: 3001
+          NODE_ENV: test
+          RATE_LIMIT_MAX: 1000
+          FRONTEND_BASE_URL: http://localhost:3000
+        run: |
+          npm run build
+          npm start > backend.log 2>&1 &
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-connrefused http://localhost:3001/health
+      - name: Start frontend
+        working-directory: frontend
+        env:
+          PORT: 3000
+          NODE_ENV: test
+          RATE_LIMIT_MAX: 1000
+          API_BASE_URL: http://localhost:3001
+        run: |
+          npm run build
+          npm start > frontend.log 2>&1 &
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-connrefused http://localhost:3000/health
+      
 
   build:
     name: Build Container Image
