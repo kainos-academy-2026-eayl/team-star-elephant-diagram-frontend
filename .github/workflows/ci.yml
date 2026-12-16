@@ -112,10 +112,16 @@ jobs:
         working-directory: backend
         run: npm run db:deploy
 
+      - name: Generate test-only admin password
+        run: |
+          value="$(openssl rand -hex 32)"
+          echo "::add-mask::$value"
+          echo "E2E_ADMIN_PASSWORD=$value" >> "$GITHUB_ENV"
+
       - name: Seed test data
         working-directory: backend
         env:
-          ADMIN_SEED_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          ADMIN_SEED_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
         run: npm run db:seed
       - name: Generate test-only token secrets
         run: |
@@ -152,7 +158,6 @@ jobs:
         env:
           BASE_URL: http://localhost:3000
           API_URL: http://localhost:3001
-          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: npm run test:e2e
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
