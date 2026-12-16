@@ -131,6 +131,7 @@ jobs:
           NODE_ENV: test
           RATE_LIMIT_MAX: 1000
           FRONTEND_BASE_URL: http://localhost:3000
+          PASSWORD_RESET_DELIVERY: console
         run: |
           npm run build
           npm start > backend.log 2>&1 &
