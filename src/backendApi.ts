@@ -1,6 +1,7 @@
 export interface BackendApiErrorFlags {
 	challengeExpired?: boolean;
 	setupExpired?: boolean;
+	reason?: string;
 }
 
 export class BackendApiError extends Error {
@@ -71,6 +72,9 @@ export class BackendApi {
 			}
 			if ("setupExpired" in error && typeof error.setupExpired === "boolean") {
 				flags.setupExpired = error.setupExpired;
+			}
+			if ("reason" in error && typeof error.reason === "string") {
+				flags.reason = error.reason;
 			}
 			throw new BackendApiError(
 				response.status,

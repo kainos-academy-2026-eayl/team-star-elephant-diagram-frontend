@@ -117,7 +117,7 @@ describe("login template", () => {
 
 	it.each([
 		[false, 'action="/login"'],
-		[true, 'action="/admin/login"'],
+		[true, 'action="/admin/sso/start"'],
 	])(
 		"uses the shared storefront header and burger menu without client-side JS (admin: %s)",
 		(admin, action) => {

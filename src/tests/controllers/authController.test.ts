@@ -213,35 +213,50 @@ describe("auth", () => {
 		}
 	});
 
-	it.each(["/login", "/admin/login"])(
-		"keeps a failed %s on the form",
-		async (path) => {
-			const fetchApi = vi.fn<typeof fetch>().mockResolvedValue(
-				new Response(JSON.stringify({ error: "Invalid email or password" }), {
-					status: 401,
+	it("keeps a failed /login on the form", async () => {
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify({ error: "Invalid email or password" }), {
+				status: 401,
+			}),
+		);
+		const res = await request(createApp({ fetch: fetchApi }))
+			.post("/login")
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(
+				withCsrfBody({
+					email: "ada@example.com",
+					password: "wrong-password",
 				}),
 			);
-			const res = await request(createApp({ fetch: fetchApi }))
-				.post(path)
-				.set("Cookie", withCsrfCookie())
-				.type("form")
-				.send(
-					withCsrfBody({
-						email: "ada@example.com",
-						password: "wrong-password",
-					}),
-				);
-			expect(res.status).toBe(401);
-			expect(res.text).toContain("Invalid email or password");
-			expect(res.text).toContain('value="ada@example.com"');
-			expect(res.headers.location).toBeUndefined();
-			expect(res.text).not.toContain("wrong-password");
-			expect(res.text).toContain(`action="${path}"`);
-			expect(res.text).toContain('aria-invalid="true"');
-			expect(res.text).toContain('aria-describedby="login-error"');
-			expect(res.headers["set-cookie"]).toBeUndefined();
-		},
-	);
+		expect(res.status).toBe(401);
+		expect(res.text).toContain("Invalid email or password");
+		expect(res.text).toContain('value="ada@example.com"');
+		expect(res.headers.location).toBeUndefined();
+		expect(res.text).not.toContain("wrong-password");
+		expect(res.text).toContain('action="/login"');
+		expect(res.text).toContain('aria-invalid="true"');
+		expect(res.text).toContain('aria-describedby="login-error"');
+		expect(res.headers["set-cookie"]).toBeUndefined();
+	});
+
+	it("rejects local username/password POST /admin/login with 403", async () => {
+		const fetchApi = vi.fn<typeof fetch>();
+		const res = await request(createApp({ fetch: fetchApi }))
+			.post("/admin/login")
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(
+				withCsrfBody({
+					email: "ada@example.com",
+					password: "wrong-password",
+				}),
+			);
+		expect(res.status).toBe(403);
+		expect(res.text).toContain("Local admin password login is disabled.");
+		expect(res.headers["set-cookie"]).toBeUndefined();
+		expect(fetchApi).not.toHaveBeenCalled();
+	});
 
 	it("keeps the token but never passwords after a reset confirmation mismatch", async () => {
 		const fetchApi = vi.fn<typeof fetch>();
@@ -402,9 +417,6 @@ describe("auth", () => {
 });
 
 describe("admin login return path", () => {
-	const jsonResponse = (body: unknown, status = 200) =>
-		new Response(JSON.stringify(body), { status });
-
 	it("keeps the requested admin page through the login form", async () => {
 		const form = await request(createApp()).get(
 			"/admin/login?reason=expired&returnTo=%2Fadmin%2Fusers%3Fq%3Dada%26page%3D2",
@@ -447,28 +459,29 @@ describe("admin login return path", () => {
 		expect(form.text).not.toContain('name="returnTo"');
 	});
 
-	it("returns the admin to the requested page after logging in", async () => {
-		const fetchApi = vi
-			.fn<typeof fetch>()
-			.mockResolvedValueOnce(loginResponse());
-		const res = await request(createApp({ fetch: fetchApi }))
-			.post("/admin/login")
-			.set("Cookie", withCsrfCookie())
-			.type("form")
-			.send(
-				withCsrfBody({
-					email: "admin@example.com",
-					password: "correct-horse",
+	it("returns the admin to the requested page after SSO callback", async () => {
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({
+					accessToken: "access-one",
+					expiresIn: 900,
 					returnTo: "/admin/users?q=ada&page=2",
 				}),
-			);
+				{
+					status: 200,
+					headers: {
+						"set-cookie":
+							"refreshToken=refresh-one; Path=/; HttpOnly; Secure; SameSite=Strict",
+					},
+				},
+			),
+		);
+		const res = await request(createApp({ fetch: fetchApi }))
+			.get("/admin/sso/callback?code=c1&state=s1")
+			.set("Cookie", "__Host-adminSsoState=st1");
 
-		expect(res.status).toBe(303);
-		expect(res.headers.location).toBe("/admin/users?q=ada&page=2");
-		expect(JSON.parse(String(fetchApi.mock.calls[0]?.[1]?.body))).toEqual({
-			email: "admin@example.com",
-			password: "correct-horse",
-		});
+		expect(res.status).toBe(200);
+		expect(res.text).toContain('content="0;url=/admin/users?q=ada&amp;page=2"');
 	});
 
 	it.each([
@@ -476,32 +489,36 @@ describe("admin login return path", () => {
 		"//evil.example",
 		"/admin/login",
 		"/products",
-	])("ignores the unsafe return path %s after logging in", async (returnTo) => {
-		const fetchApi = vi
-			.fn<typeof fetch>()
-			.mockResolvedValueOnce(loginResponse());
-		const res = await request(createApp({ fetch: fetchApi }))
-			.post("/admin/login")
-			.set("Cookie", withCsrfCookie())
-			.type("form")
-			.send(
-				withCsrfBody({
-					email: "admin@example.com",
-					password: "correct-horse",
-					returnTo,
-				}),
+	])(
+		"ignores the unsafe return path %s after SSO callback",
+		async (returnTo) => {
+			const fetchApi = vi.fn<typeof fetch>().mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						accessToken: "access-one",
+						expiresIn: 900,
+						returnTo,
+					}),
+					{
+						status: 200,
+						headers: {
+							"set-cookie":
+								"refreshToken=refresh-one; Path=/; HttpOnly; Secure; SameSite=Strict",
+						},
+					},
+				),
 			);
+			const res = await request(createApp({ fetch: fetchApi }))
+				.get("/admin/sso/callback?code=c1&state=s1")
+				.set("Cookie", "__Host-adminSsoState=st1");
 
-		expect(res.status).toBe(303);
-		expect(res.headers.location).toBe("/admin");
-	});
+			expect(res.status).toBe(200);
+			expect(res.text).toContain('content="0;url=/admin"');
+		},
+	);
 
-	it("keeps the return path when an admin login fails", async () => {
-		const fetchApi = vi
-			.fn<typeof fetch>()
-			.mockResolvedValueOnce(
-				jsonResponse({ error: "Invalid email or password" }, 401),
-			);
+	it("keeps the return path when local admin login is rejected", async () => {
+		const fetchApi = vi.fn<typeof fetch>();
 		const res = await request(createApp({ fetch: fetchApi }))
 			.post("/admin/login")
 			.set("Cookie", withCsrfCookie())
@@ -514,7 +531,7 @@ describe("admin login return path", () => {
 				}),
 			);
 
-		expect(res.status).toBe(401);
+		expect(res.status).toBe(403);
 		expect(res.text).toContain(
 			'<input type="hidden" name="returnTo" value="/admin/users/7">',
 		);

@@ -1,0 +1,32 @@
+{%- import "partials/icons.njk" as i -%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="0;url={{ targetUrl }}">
+    <title>{{ title }} | Sedshed</title>
+    <link rel="stylesheet" href="/site.css">
+    <link rel="stylesheet" href="/login.css">
+</head>
+
+<body class="site">
+    {% include "partials/site-header.njk" %}
+
+    <main class="auth">
+        <section class="auth-card auth-card--admin">
+            <div class="auth-card__intro">
+                <p class="auth-card__eyebrow">{{ i.icon("user") }}<span>Staff portal</span></p>
+                <h1 class="login__title">{{ heading }}</h1>
+                <p class="login__intro">{{ message }}</p>
+            </div>
+
+            <a class="auth-submit auth-submit--link" href="{{ targetUrl }}">{{ buttonLabel }}</a>
+        </section>
+    </main>
+
+    {% include "partials/site-menu.njk" %}
+</body>
+
+</html>

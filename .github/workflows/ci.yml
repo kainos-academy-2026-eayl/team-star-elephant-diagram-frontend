@@ -81,7 +81,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: kainos-academy-2026-eayl/team-star-elephant-diagram-backend
-          ref: main
+          # KAN-47 backend SSO revision; switch back to main after the backend PR merges.
+          ref: 3a9cc34e380d3530614711a8a9cda4da3ddb76f3
           path: backend
      
 
@@ -89,7 +90,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: kainos-academy-2026-eayl/team-star-elephant-diagram-test-harness
-          ref: main
+          ref: 94c98d7168d0aa6ee623df02b42539bb76656996
           path: test-harness
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -123,6 +124,47 @@ jobs:
         env:
           ADMIN_SEED_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
         run: npm run db:seed
+
+      - name: Seed test AdminSsoIdentity mappings (when table exists)
+        working-directory: backend
+        run: |
+          node -e '
+          import("@prisma/client").then(async ({ PrismaClient }) => {
+            const prisma = new PrismaClient();
+            try {
+              const [{ exists }] = await prisma.$queryRawUnsafe(`SELECT to_regclass(\x27public."AdminSsoIdentity"\x27) IS NOT NULL AS exists`);
+              if (!exists) return;
+              const tenant = "f2ec3ef9-cca6-46ec-be61-845d74fcae94";
+              const map = [
+                ["charlotte.bennett@example.com", "10000000-0000-4000-8000-000000000001"],
+                ["amelia.clarke@example.com", "10000000-0000-4000-8000-000000000002"],
+                ["sophie.davies@example.com", "10000000-0000-4000-8000-000000000003"],
+                ["emily.thompson@example.com", "10000000-0000-4000-8000-000000000004"],
+                ["isla.stewart@example.com", "10000000-0000-4000-8000-000000000005"],
+              ];
+              for (const [email, oid] of map) {
+                const admin = await prisma.adminUser.findUnique({ where: { email } });
+                if (admin) {
+                  await prisma.$executeRawUnsafe(
+                    `INSERT INTO "AdminSsoIdentity" (admin_id, tenant_id, object_id) VALUES ($1, $2::uuid, $3::uuid) ON CONFLICT (admin_id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, object_id = EXCLUDED.object_id`,
+                    admin.adminId, tenant, oid
+                  );
+                }
+              }
+            } finally { await prisma.$disconnect(); }
+          });'
+
+      - name: Start mock Entra OIDC server (CI test only)
+        working-directory: frontend
+        env:
+          MOCK_ENTRA_PORT: 4099
+          ENTRA_TENANT_ID: f2ec3ef9-cca6-46ec-be61-845d74fcae94
+          ENTRA_CLIENT_ID: ci-mock-entra-client
+          ENTRA_CLIENT_SECRET: ci-mock-entra-secret
+        run: |
+          node scripts/mock-entra-oidc.mjs > mock-entra.log 2>&1 &
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:4099/health
+
       - name: Generate test-only token secrets
         run: |
           for name in JWT_SECRET ADMIN_ACCESS_TOKEN_SECRET ADMIN_REFRESH_TOKEN_SECRET; do
@@ -138,6 +180,11 @@ jobs:
           RATE_LIMIT_MAX: 1000
           FRONTEND_BASE_URL: http://localhost:3000
           PASSWORD_RESET_DELIVERY: console
+          ENTRA_TENANT_ID: f2ec3ef9-cca6-46ec-be61-845d74fcae94
+          ENTRA_CLIENT_ID: ci-mock-entra-client
+          ENTRA_CLIENT_SECRET: ci-mock-entra-secret
+          ENTRA_AUTHORITY_URL: http://127.0.0.1:4099
+          ENTRA_REQUIRED_ACR: c1
         run: |
           npm run build
           npm start > backend.log 2>&1 &
@@ -149,6 +196,7 @@ jobs:
           NODE_ENV: test
           RATE_LIMIT_MAX: 1000
           API_BASE_URL: http://localhost:3001
+          ENTRA_AUTHORITY_ORIGIN: http://127.0.0.1:4099
         run: |
           npm run build
           npm start > frontend.log 2>&1 &
@@ -158,6 +206,7 @@ jobs:
         env:
           BASE_URL: http://localhost:3000
           API_URL: http://localhost:3001
+          E2E_ADMIN_SSO_CONTROL_URL: http://127.0.0.1:4099
         run: npm run test:e2e
       - name: Upload Playwright report
         if: ${{ !cancelled() }}

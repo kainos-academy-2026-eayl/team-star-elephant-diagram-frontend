@@ -35,9 +35,16 @@
             </div>
             {% endif %}
 
-            <form class="login__form" action="{% if admin %}/admin/login{% else %}/login{% endif %}" method="post">
+            {% if admin %}
+            <form class="login__form" action="/admin/sso/start" method="post">
                 <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
-                {% if admin and returnTo %}<input type="hidden" name="returnTo" value="{{ returnTo }}">{% endif %}
+                {% if returnTo %}<input type="hidden" name="returnTo" value="{{ returnTo }}">{% endif %}
+                <p class="login__intro">Sign in with your company Microsoft Entra ID account. Multi-factor authentication (MFA) is required.</p>
+                <button type="submit" class="auth-submit">Sign in with Microsoft SSO</button>
+            </form>
+            {% else %}
+            <form class="login__form" action="/login" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
                 <div class="auth-field">
                     <label for="email">Email</label>
                     <input type="email" name="email" id="email" autocomplete="email" value="{{ values.email }}" {% if invalidCredentials %}aria-invalid="true" aria-describedby="login-error"{% endif %} required>
@@ -55,6 +62,7 @@
                 <li>Don't have an account? <a href="/register">Create one</a></li>
                 <li>Forgot your password? <a href="/forgot-password">Reset it</a></li>
             </ul>
+            {% endif %}
 
             {% if admin %}
             <a class="auth-switch" href="/login"><span>Not staff? Go to the customer log in</span>{{ i.icon("arrow") }}</a>

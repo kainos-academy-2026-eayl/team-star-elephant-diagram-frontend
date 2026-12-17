@@ -8,6 +8,7 @@ export function createAuthRoutes(authController: AuthController): Router {
 	const router = Router();
 	const authRateLimit = createRateLimiter(rateLimitMax(10));
 	const mfaRateLimit = createRateLimiter(rateLimitMax(10));
+	const adminSsoRateLimit = createRateLimiter(rateLimitMax(10));
 	const passwordResetRateLimit = createRateLimiter(rateLimitMax(10));
 
 	router.use(["/forgot-password", "/reset-password"], (_req, res, next) => {
@@ -35,9 +36,17 @@ export function createAuthRoutes(authController: AuthController): Router {
 			next();
 		},
 	);
+	// SSO routes rely on global csrfProtection({ publicOrigin }) rather than a Host-only origin check.
+	router.use(["/admin/sso/start", "/admin/sso/callback"], noStore);
 	router.use("/register", noStore);
 	router.get("/admin/login", (req, res) =>
 		authController.getLogin(req, res, true),
+	);
+	router.post("/admin/sso/start", adminSsoRateLimit, (req, res) =>
+		authController.postAdminSsoStart(req, res),
+	);
+	router.get("/admin/sso/callback", (req, res) =>
+		authController.getAdminSsoCallback(req, res),
 	);
 	router.get("/login", (req, res) => authController.getLogin(req, res));
 	router.get("/login/mfa", (req, res) => authController.getMfaVerify(req, res));
