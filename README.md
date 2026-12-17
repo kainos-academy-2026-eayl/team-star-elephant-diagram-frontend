@@ -62,7 +62,8 @@ only runtime files into the final Node.js 22 Alpine image. Dependency installati
 is cached until the package manifests change. `CACHED` means a layer was reused;
 `exporting to image` and the tagged image name indicate a successful build.
 An error and nonzero exit status mean the build failed; inspect the first failing
-step. For more detailed output, rerun with `--progress=plain`.
+step. For more detailed output, rerun with `--progress=plain`. The runtime image
+does not include npm or npx; those remain available in the build stage.
 
 The [.dockerignore](.dockerignore) excludes local dependencies, Git history,
 environment files and certificates. Configuration and TLS keys are supplied at
