@@ -1870,3 +1870,99 @@ ul {
 	font-weight: 600;
 	letter-spacing: 0.06em;
 }
+
+/* Align styles.css components with the Sedshed storefront palette on body.site pages. */
+body.site {
+	--bg: var(--sed-page);
+	--text: var(--sed-text);
+	--muted: var(--sed-muted);
+	--border: var(--sed-line);
+	--accent: var(--sed-purple);
+	--accent-dark: var(--sed-purple-dark);
+	background: var(--sed-page);
+	color: var(--sed-text);
+	font-family:
+		"Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.site .container {
+	max-width: var(--content-width);
+}
+
+.site .profile-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--sed-line);
+}
+
+.site .profile-header .section-heading {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.site .btn--primary {
+	color: #fff;
+	background: var(--sed-purple);
+	border-color: var(--sed-purple);
+}
+
+.site .btn--primary:hover {
+	background: var(--sed-purple-dark);
+	border-color: var(--sed-purple-dark);
+}
+
+.site .btn--secondary {
+	color: var(--sed-purple);
+	background: #fff;
+	border-color: var(--sed-line);
+}
+
+.site .btn--secondary:hover {
+	background: var(--sed-purple-soft);
+}
+
+.site .btn--danger {
+	color: #fff;
+	background: #a12b2b;
+	border-color: #a12b2b;
+}
+
+.site .btn--danger:hover {
+	background: #7f2020;
+}
+
+.site .mfa-secondary-btn {
+	color: var(--sed-purple);
+	background: #fff;
+	border-color: var(--sed-line);
+}
+
+.site .mfa-secondary-btn:hover:not(:disabled) {
+	background: var(--sed-purple-soft);
+}
+
+.site .profile-card,
+.site .order-card,
+.site .basket-summary,
+.site .basket-item,
+.site .basket-state,
+.site .checkout-card,
+.site .checkout-summary,
+.site .payment-card {
+	border-top: 3px solid var(--sed-purple);
+	box-shadow: 0 1px 3px rgba(45, 27, 105, 0.12);
+}
+
+.site .payment-success {
+	background: #e7f4ea;
+	border-color: #b9e2c7;
+}
+
+.site .payment-success h2 {
+	color: #155724;
+}

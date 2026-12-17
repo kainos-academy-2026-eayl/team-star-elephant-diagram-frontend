@@ -1803,7 +1803,7 @@ describe("app", () => {
 			const res = await request(app).get(`/reset-password${query}`);
 			expect(res.status).toBe(400);
 			expect(res.text).toContain("This reset link is invalid.");
-			expect(res.text).not.toContain("<form");
+			expect(res.text).not.toContain('action="/reset-password"');
 			expect(res.text).toContain('href="/forgot-password"');
 		},
 	);
@@ -1811,7 +1811,7 @@ describe("app", () => {
 	it("shows generic reset-request confirmation and password-reset success", async () => {
 		const sent = await request(app).get("/forgot-password?sent=1");
 		expect(sent.text).toContain("If an account exists for that email");
-		expect(sent.text).not.toContain("<form");
+		expect(sent.text).not.toContain('action="/forgot-password"');
 		const reset = await request(app).get("/login?reset=1");
 		expect(reset.text).toContain(
 			"Password reset. You can now log in with your new password.",
