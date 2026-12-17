@@ -28,6 +28,7 @@
             </div>
 
             {% if resent %}<p class="auth-message auth-message--success" role="status">A new verification code has been sent to your email.</p>{% endif %}
+            {% if deliveryUnavailable %}<p class="auth-message auth-message--error" role="alert">We could not send an email code right now. You can still sign in using one of your one-time recovery codes, or try resending below.</p>{% endif %}
             {% if error %}
             <div class="auth-message auth-message--error" role="alert" id="mfa-error">
                 <p>{{ error }}</p>

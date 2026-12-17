@@ -87,6 +87,7 @@ export class AuthController {
 		res.render("mfa-verify", {
 			method,
 			resent: req.query.resent === "1",
+			deliveryUnavailable: req.query.deliveryUnavailable === "1",
 			cartCount: await getCartCount(this.sessions, req, res),
 		});
 	}
@@ -277,7 +278,12 @@ export class AuthController {
 						...MFA_CHALLENGE_COOKIE_OPTIONS,
 						maxAge: response.result.expiresIn * 1000,
 					});
-					res.redirect(303, "/login/mfa");
+					res.redirect(
+						303,
+						response.result.deliveryUnavailable
+							? "/login/mfa?deliveryUnavailable=1"
+							: "/login/mfa",
+					);
 					return;
 				}
 				this.sessions.establish(res, {

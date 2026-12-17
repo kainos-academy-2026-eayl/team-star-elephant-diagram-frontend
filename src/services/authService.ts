@@ -8,6 +8,7 @@ export interface MfaLoginChallengeResponse {
 	method: MfaMethod;
 	challengeToken: string;
 	expiresIn: number;
+	deliveryUnavailable?: boolean;
 }
 
 export type CustomerLoginResponse = LoginResponse | MfaLoginChallengeResponse;

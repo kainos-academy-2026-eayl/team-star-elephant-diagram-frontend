@@ -300,4 +300,71 @@ describe("customer MFA (frontend)", () => {
 		expect(disableRes.status).toBe(303);
 		expect(disableRes.headers.location).toBe("/profile?mfaDisabled=1");
 	});
+
+	it("keeps the user on mfa-setup with the verification form when email setup resend hits 429 cooldown", async () => {
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({
+					error:
+						"Please wait a moment before requesting another verification code.",
+				}),
+				{ status: 429 },
+			),
+		);
+		const app = createApp({
+			apiBaseUrl: "http://backend:4000",
+			fetch: fetchApi,
+		});
+
+		const res = await request(app)
+			.post("/profile/mfa/setup/email")
+			.set("Cookie", `${withCsrfCookie()}; accessToken=customer-access`)
+			.type("form")
+			.send(withCsrfBody({}));
+
+		expect(res.status).toBe(429);
+		expect(res.headers["cache-control"]).toBe(NO_STORE_CACHE_CONTROL);
+		expect(res.text).toContain(
+			"Please wait a moment before requesting another verification code.",
+		);
+		expect(res.text).toContain('action="/profile/mfa/setup/verify"');
+		expect(res.text).toContain('name="method" value="EMAIL"');
+	});
+
+	it("surfaces recovery-code fallback notice when email delivery is unavailable during login", async () => {
+		const challengeToken = makePendingJwt("EMAIL");
+		const fetchApi = vi.fn<typeof fetch>().mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({
+					status: "MfaRequired",
+					mfaRequired: true,
+					method: "EMAIL",
+					challengeToken,
+					expiresIn: 300,
+					deliveryUnavailable: true,
+				}),
+				{ status: 200 },
+			),
+		);
+		const app = createApp({
+			apiBaseUrl: "http://backend:4000",
+			fetch: fetchApi,
+		});
+
+		const loginRes = await request(app)
+			.post("/login")
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
+		expect(loginRes.status).toBe(303);
+		expect(loginRes.headers.location).toBe("/login/mfa?deliveryUnavailable=1");
+
+		const verifyPage = await request(app)
+			.get("/login/mfa?deliveryUnavailable=1")
+			.set("Cookie", `mfaChallenge=${challengeToken}`);
+		expect(verifyPage.status).toBe(200);
+		expect(verifyPage.text).toContain("one-time recovery codes");
+	});
 });

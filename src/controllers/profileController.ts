@@ -56,6 +56,13 @@ export class ProfileController {
 				codeSent: true,
 			});
 		} catch (error) {
+			if (error instanceof BackendApiError && error.status === 429) {
+				res.status(429).render("mfa-setup", {
+					method: "EMAIL" as MfaMethod,
+					error: error.message,
+				});
+				return;
+			}
 			await this.handleMfaProfileError(req, res, error);
 		}
 	}
