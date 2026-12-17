@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save your recovery codes | Shop</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/products" class="navbar-brand">Home</a>
+        <div class="dropdown-actions">
+            <a href="/profile" class="action-button">Account</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="section-heading">Two-Factor Authentication Enabled</h1>
+
+        <section class="profile-card mfa-card">
+            <p class="success-message" role="status">
+                Two-factor authentication is now enabled using
+                {% if method == "TOTP" %}an authenticator app{% else %}email verification codes{% endif %}.
+            </p>
+
+            <h2>Save your one-time recovery codes</h2>
+            <p class="mfa-intro">
+                Store these 8 backup codes somewhere safe. Each code can be used once to sign in if you lose access to your second factor.
+                <strong>These codes are shown only once and cannot be viewed again.</strong>
+            </p>
+
+            <ul class="mfa-recovery-list">
+                {% for recoveryCode in recoveryCodes %}
+                <li class="mfa-recovery-code"><code>{{ recoveryCode }}</code></li>
+                {% endfor %}
+            </ul>
+
+            <a href="/profile" class="btn btn--primary mfa-action-btn">Back to My Account</a>
+        </section>
+    </main>
+</body>
+
+</html>

@@ -147,6 +147,26 @@
 	background: var(--sed-purple-dark);
 }
 
+.mfa-resend-form {
+	display: flex;
+}
+
+.site .auth-secondary-btn {
+	width: 100%;
+	padding: 0.65rem 1rem;
+	border: 1px solid var(--sed-line);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--sed-purple);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.site .auth-secondary-btn:hover {
+	background: var(--sed-purple-soft);
+}
+
 .site .auth-links {
 	display: flex;
 	flex-direction: column;

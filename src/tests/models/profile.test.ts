@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type {
 	ProfileData,
+	ProfileMfaStatus,
 	ProfileOrder,
 	ProfileOrderItem,
 	ProfileUser,
@@ -37,11 +38,12 @@ describe("profile model", () => {
 		expectTypeOf<ProfileOrder["items"]>().toEqualTypeOf<ProfileOrderItem[]>();
 	});
 
-	it("describes profile data with an optional ordersUnavailable flag", () => {
+	it("describes profile data with optional ordersUnavailable and mfa fields", () => {
 		expectTypeOf<ProfileData>().toEqualTypeOf<{
 			user: ProfileUser;
 			orders: ProfileOrder[];
 			ordersUnavailable?: boolean;
+			mfa?: ProfileMfaStatus;
 		}>();
 	});
 

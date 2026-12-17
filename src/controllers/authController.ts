@@ -1,9 +1,54 @@
 import type { Request, Response } from "express";
 import { BackendApiError } from "../backendApi";
-import type { AuthService } from "../services/authService";
-import type { SessionService } from "../services/sessionService";
+import { NO_STORE_CACHE_CONTROL } from "../middleware/cacheControl";
+import type { MfaMethod } from "../models/profile";
+import {
+	type AuthService,
+	isMfaChallengeResponse,
+} from "../services/authService";
+import type { LoginResponse, SessionService } from "../services/sessionService";
 import { safeAdminReturnTo } from "../validators/returnTo";
 import { getCartCount } from "./cartCount";
+
+const MFA_CHALLENGE_COOKIE = "mfaChallenge";
+const MFA_CHALLENGE_COOKIE_OPTIONS = {
+	httpOnly: true,
+	secure: true,
+	sameSite: "strict",
+	path: "/login/mfa",
+} as const;
+
+function readMfaChallengeCookie(req: Request): string | undefined {
+	const matches = (req.get("cookie") ?? "")
+		.split(";")
+		.map((part) => part.trim())
+		.filter((part) => part.startsWith(`${MFA_CHALLENGE_COOKIE}=`));
+	if (matches.length !== 1) return undefined;
+	const value = matches[0]?.slice(MFA_CHALLENGE_COOKIE.length + 1);
+	return value && /^[A-Za-z0-9._-]+$/.test(value) ? value : undefined;
+}
+
+// Reads the unverified method claim for prompt copy only; the backend verifies every token.
+function readMfaMethodFromToken(token: string): MfaMethod | undefined {
+	const payload = token.split(".")[1];
+	if (!payload) return undefined;
+	try {
+		const claims: unknown = JSON.parse(
+			Buffer.from(payload, "base64url").toString("utf8"),
+		);
+		if (
+			claims &&
+			typeof claims === "object" &&
+			"method" in claims &&
+			(claims.method === "EMAIL" || claims.method === "TOTP")
+		) {
+			return claims.method;
+		}
+		return undefined;
+	} catch {
+		return undefined;
+	}
+}
 
 export class AuthController {
 	constructor(
@@ -12,11 +57,13 @@ export class AuthController {
 	) {}
 
 	async getLogin(req: Request, res: Response, admin = false): Promise<void> {
+		const mfaExpired = !admin && req.query.mfaExpired === "1";
 		res.render("login", {
 			admin,
 			cartCount: await getCartCount(this.sessions, req, res),
 			registered: req.query.registered === "1",
 			passwordReset: req.query.reset === "1",
+			...(mfaExpired ? { mfaExpired: true } : {}),
 			...(admin
 				? {
 						returnTo: safeAdminReturnTo(req.query.returnTo),
@@ -25,6 +72,116 @@ export class AuthController {
 					}
 				: {}),
 		});
+	}
+
+	async getMfaVerify(req: Request, res: Response): Promise<void> {
+		const challengeToken = readMfaChallengeCookie(req);
+		const method = challengeToken
+			? readMfaMethodFromToken(challengeToken)
+			: undefined;
+		if (!challengeToken || !method) {
+			res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+			res.redirect(303, "/login");
+			return;
+		}
+		res.render("mfa-verify", {
+			method,
+			resent: req.query.resent === "1",
+			deliveryUnavailable: req.query.deliveryUnavailable === "1",
+			cartCount: await getCartCount(this.sessions, req, res),
+		});
+	}
+
+	async postMfaVerify(req: Request, res: Response): Promise<void> {
+		const challengeToken = readMfaChallengeCookie(req);
+		const method = challengeToken
+			? readMfaMethodFromToken(challengeToken)
+			: undefined;
+		if (!challengeToken || !method) {
+			res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+			res.redirect(303, "/login");
+			return;
+		}
+
+		const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
+		if (!code) {
+			res.status(400).render("mfa-verify", {
+				method,
+				error: "Enter your verification or recovery code.",
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+			return;
+		}
+
+		try {
+			const credentials = await this.authService.verifyMfaLogin(
+				challengeToken,
+				code,
+			);
+			res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+			this.sessions.establish(res, credentials);
+			res.redirect(303, "/products");
+		} catch (error) {
+			if (
+				error instanceof BackendApiError &&
+				error.status === 401 &&
+				error.flags.challengeExpired
+			) {
+				res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+				res.redirect(303, "/login?mfaExpired=1");
+				return;
+			}
+			const rejected =
+				error instanceof BackendApiError &&
+				[400, 401, 429].includes(error.status);
+			if (!rejected) console.error("MFA verification failed", error);
+			res.status(rejected ? error.status : 503).render("mfa-verify", {
+				method,
+				error: rejected
+					? error.message
+					: "The service is temporarily unavailable. Please try again.",
+				details: rejected ? error.details : {},
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+		}
+	}
+
+	async postMfaResend(req: Request, res: Response): Promise<void> {
+		const challengeToken = readMfaChallengeCookie(req);
+		const method = challengeToken
+			? readMfaMethodFromToken(challengeToken)
+			: undefined;
+		if (!challengeToken || method !== "EMAIL") {
+			res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+			res.redirect(303, "/login");
+			return;
+		}
+
+		try {
+			await this.authService.resendMfaLoginCode(challengeToken);
+			res.redirect(303, "/login/mfa?resent=1");
+		} catch (error) {
+			if (
+				error instanceof BackendApiError &&
+				error.status === 401 &&
+				error.flags.challengeExpired
+			) {
+				res.clearCookie(MFA_CHALLENGE_COOKIE, MFA_CHALLENGE_COOKIE_OPTIONS);
+				res.redirect(303, "/login?mfaExpired=1");
+				return;
+			}
+			const rejected =
+				error instanceof BackendApiError &&
+				[400, 401, 429, 503].includes(error.status);
+			if (!rejected) console.error("MFA resend failed", error);
+			res.status(rejected ? error.status : 503).render("mfa-verify", {
+				method,
+				error: rejected
+					? error.message
+					: "The service is temporarily unavailable. Please try again.",
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+		}
 	}
 
 	getRegister(res: Response): void {
@@ -114,10 +271,25 @@ export class AuthController {
 			} else if (page === "reset-password") {
 				await this.authService.resetPassword(values);
 			} else {
-				this.sessions.establish(
-					res,
-					await this.authService.login(values, admin),
-				);
+				const response = await this.authService.login(values, admin);
+				if (!admin && isMfaChallengeResponse(response.result)) {
+					res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+					res.cookie(MFA_CHALLENGE_COOKIE, response.result.challengeToken, {
+						...MFA_CHALLENGE_COOKIE_OPTIONS,
+						maxAge: response.result.expiresIn * 1000,
+					});
+					res.redirect(
+						303,
+						response.result.deliveryUnavailable
+							? "/login/mfa?deliveryUnavailable=1"
+							: "/login/mfa",
+					);
+					return;
+				}
+				this.sessions.establish(res, {
+					result: response.result as LoginResponse,
+					cookies: response.cookies,
+				});
 			}
 			const destinations = {
 				register: "/login?registered=1",

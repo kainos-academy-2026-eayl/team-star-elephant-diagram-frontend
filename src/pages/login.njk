@@ -23,6 +23,7 @@
 
             {% if registered %}<p class="auth-message auth-message--success" role="status">Account created. You can now log in.</p>{% endif %}
             {% if passwordReset %}<p class="auth-message auth-message--success" role="status">Password reset. You can now log in with your new password.</p>{% endif %}
+            {% if mfaExpired %}<p class="auth-message auth-message--error" role="alert">Your verification session expired or reached the attempt limit. Please log in again.</p>{% endif %}
             {% if admin and sessionExpired %}<p class="auth-message" role="status">Your session has expired. Please log in again.</p>{% endif %}
             {% if admin and forbidden %}<p class="auth-message auth-message--error" role="alert">You need a staff account to access that page.</p>{% endif %}
             {% if error %}

@@ -7,6 +7,7 @@ import { rateLimitMax } from "./rateLimitMax";
 export function createAuthRoutes(authController: AuthController): Router {
 	const router = Router();
 	const authRateLimit = createRateLimiter(rateLimitMax(10));
+	const mfaRateLimit = createRateLimiter(rateLimitMax(10));
 	const passwordResetRateLimit = createRateLimiter(rateLimitMax(10));
 
 	router.use(["/forgot-password", "/reset-password"], (_req, res, next) => {
@@ -16,32 +17,42 @@ export function createAuthRoutes(authController: AuthController): Router {
 		});
 		next();
 	});
-	router.use(["/login", "/admin/login", "/logout"], (req, res, next) => {
-		res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
-		const origin = req.get("origin");
-		const host = req.get("host");
-		if (
-			req.method === "POST" &&
-			origin &&
-			origin !== `https://${host}` &&
-			origin !== `http://${host}`
-		) {
-			res.sendStatus(403);
-			return;
-		}
-		next();
-	});
+	router.use(
+		["/login", "/login/mfa", "/login/mfa/resend", "/admin/login", "/logout"],
+		(req, res, next) => {
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+			const origin = req.get("origin");
+			const host = req.get("host");
+			if (
+				req.method === "POST" &&
+				origin &&
+				origin !== `https://${host}` &&
+				origin !== `http://${host}`
+			) {
+				res.sendStatus(403);
+				return;
+			}
+			next();
+		},
+	);
 	router.use("/register", noStore);
 	router.get("/admin/login", (req, res) =>
 		authController.getLogin(req, res, true),
 	);
 	router.get("/login", (req, res) => authController.getLogin(req, res));
+	router.get("/login/mfa", (req, res) => authController.getMfaVerify(req, res));
 	router.get("/register", (_req, res) => authController.getRegister(res));
 	router.post("/admin/login", authRateLimit, (req, res) =>
 		authController.postLogin(req, res, true),
 	);
 	router.post("/login", authRateLimit, (req, res) =>
 		authController.postLogin(req, res),
+	);
+	router.post("/login/mfa", mfaRateLimit, (req, res) =>
+		authController.postMfaVerify(req, res),
+	);
+	router.post("/login/mfa/resend", mfaRateLimit, (req, res) =>
+		authController.postMfaResend(req, res),
 	);
 	router.post("/logout", (req, res) => authController.logout(req, res));
 	router.post("/register", authRateLimit, (req, res) =>
