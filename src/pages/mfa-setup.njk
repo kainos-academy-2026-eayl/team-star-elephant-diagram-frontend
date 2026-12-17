@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set up Two-Factor Authentication | Shop</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/products" class="navbar-brand">Home</a>
+        <div class="dropdown-actions">
+            <a href="/profile" class="action-button">Account</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="section-heading">Set up Two-Factor Authentication</h1>
+
+        <section class="profile-card mfa-card">
+            {% if error %}
+            <p class="error-message" role="alert">{{ error }}</p>
+            {% endif %}
+
+            {% if method == "TOTP" %}
+            <h2>Authenticator app</h2>
+            {% if qrSvg and secret %}
+            <p class="mfa-intro">Scan this QR code with your authenticator app (such as Microsoft Authenticator, Google Authenticator, or 1Password), or enter the setup key manually.</p>
+            <div class="mfa-qr" role="img" aria-label="Authenticator app QR code">{{ qrSvg | safe }}</div>
+            <p class="mfa-secret">Manual setup key: <code>{{ secret }}</code></p>
+            {% else %}
+            <p class="mfa-intro">Enter the current 6-digit code from your authenticator app to finish enabling MFA, or cancel to restart setup.</p>
+            {% endif %}
+            {% else %}
+            <h2>Email verification code</h2>
+            {% if codeSent %}
+            <p class="success-message" role="status">We sent a 6-digit verification code to your account email. It expires in 10 minutes.</p>
+            {% endif %}
+            <p class="mfa-intro">Enter the 6-digit code from your email to confirm and enable email MFA.</p>
+            {% endif %}
+
+            <form class="mfa-verify-form" action="/profile/mfa/setup/verify" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                <input type="hidden" name="method" value="{{ method }}">
+                <div class="field">
+                    <label for="mfa-setup-code">6-digit verification code</label>
+                    <input type="text" id="mfa-setup-code" name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" maxlength="6" required>
+                </div>
+                <button type="submit" class="btn btn--primary mfa-action-btn">Verify and enable MFA</button>
+            </form>
+
+            <div class="mfa-setup-actions">
+                {% if method == "EMAIL" %}
+                <form action="/profile/mfa/setup/email" method="post">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                    <button type="submit" class="btn mfa-action-btn mfa-secondary-btn">Resend code</button>
+                </form>
+                {% endif %}
+                <form action="/profile/mfa/setup/cancel" method="post">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                    <button type="submit" class="btn mfa-action-btn mfa-secondary-btn">Cancel setup</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

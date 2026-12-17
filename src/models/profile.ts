@@ -28,8 +28,36 @@ export interface ProfileOrder {
 	displayTotal: string;
 }
 
+export type MfaMethod = "EMAIL" | "TOTP";
+
+export interface ProfileMfaStatus {
+	enabled: boolean;
+	method: MfaMethod | null;
+	recoveryCodesRemaining: number;
+	emailDeliveryAvailable: boolean;
+}
+
+export interface TotpSetupResponse {
+	method: "TOTP";
+	secret: string;
+	otpauthUrl: string;
+	expiresIn: number;
+}
+
+export interface EmailSetupResponse {
+	method: "EMAIL";
+	expiresIn: number;
+}
+
+export interface MfaSetupVerifyResponse {
+	status: "enabled";
+	method: MfaMethod;
+	recoveryCodes: string[];
+}
+
 export interface ProfileData {
 	user: ProfileUser;
 	orders: ProfileOrder[];
 	ordersUnavailable?: boolean;
+	mfa?: ProfileMfaStatus;
 }

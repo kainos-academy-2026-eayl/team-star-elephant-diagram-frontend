@@ -1,8 +1,14 @@
+export interface BackendApiErrorFlags {
+	challengeExpired?: boolean;
+	setupExpired?: boolean;
+}
+
 export class BackendApiError extends Error {
 	constructor(
 		public readonly status: number,
 		message: string,
 		public readonly details: Record<string, string[]> = {},
+		public readonly flags: BackendApiErrorFlags = {},
 	) {
 		super(message);
 	}
@@ -56,12 +62,23 @@ export class BackendApi {
 							),
 						)
 					: {};
+			const flags: BackendApiErrorFlags = {};
+			if (
+				"challengeExpired" in error &&
+				typeof error.challengeExpired === "boolean"
+			) {
+				flags.challengeExpired = error.challengeExpired;
+			}
+			if ("setupExpired" in error && typeof error.setupExpired === "boolean") {
+				flags.setupExpired = error.setupExpired;
+			}
 			throw new BackendApiError(
 				response.status,
 				"error" in error && typeof error.error === "string"
 					? error.error
 					: "Request failed",
 				details,
+				flags,
 			);
 		}
 		return {

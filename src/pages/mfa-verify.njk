@@ -1,0 +1,64 @@
+{%- import "partials/icons.njk" as i -%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two-factor verification | Sedshed</title>
+    <link rel="stylesheet" href="/site.css">
+    <link rel="stylesheet" href="/login.css">
+</head>
+
+<body class="site">
+    {% include "partials/site-header.njk" %}
+
+    <main class="auth">
+        <section class="auth-card">
+            <div class="auth-card__intro">
+                <p class="auth-card__eyebrow">{{ i.icon("user") }}<span>Security check</span></p>
+                <h1 class="login__title">Verify your sign-in</h1>
+                <p class="login__intro">
+                    {% if method == "EMAIL" %}
+                    We sent a 6-digit verification code to your email address. Enter it below, or use one of your recovery codes.
+                    {% else %}
+                    Enter the 6-digit code from your authenticator app, or use one of your recovery codes.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if resent %}<p class="auth-message auth-message--success" role="status">A new verification code has been sent to your email.</p>{% endif %}
+            {% if error %}
+            <div class="auth-message auth-message--error" role="alert" id="mfa-error">
+                <p>{{ error }}</p>
+                {% for field, messages in details %}
+                {% for message in messages %}<p>{{ field }}: {{ message }}</p>{% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form class="login__form" action="/login/mfa" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                <div class="auth-field">
+                    <label for="code">Verification or recovery code</label>
+                    <input type="text" name="code" id="code" inputmode="text" autocomplete="one-time-code" maxlength="32" placeholder="123456 or ABCD-EFGH" {% if error %}aria-invalid="true" aria-describedby="mfa-error"{% endif %} required>
+                </div>
+
+                <button type="submit" class="auth-submit">Verify and log in</button>
+            </form>
+
+            {% if method == "EMAIL" %}
+            <form class="mfa-resend-form" action="/login/mfa/resend" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                <button type="submit" class="auth-secondary-btn">Resend email code</button>
+            </form>
+            {% endif %}
+
+            <a class="auth-switch" href="/login"><span>Back to log in</span>{{ i.icon("arrow") }}</a>
+        </section>
+    </main>
+
+    {% include "partials/site-menu.njk" %}
+</body>
+
+</html>

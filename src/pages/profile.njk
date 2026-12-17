@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Account | Shop</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
@@ -84,6 +84,57 @@
             </dl>
 
         </section>
+
+        {% if mfa %}
+        <section class="profile-card mfa-card" aria-labelledby="mfa-heading">
+            <h2 id="mfa-heading">Two-Factor Authentication (MFA)</h2>
+
+            {% if mfaDisabled %}
+            <p class="success-message" role="status">Two-factor authentication has been disabled for your account.</p>
+            {% endif %}
+            {% if mfaCancelled %}
+            <p class="success-message" role="status">MFA setup was cancelled. Your account settings were not changed.</p>
+            {% endif %}
+            {% if mfaSetupExpired %}
+            <p class="error-message" role="alert">Your MFA setup session expired or reached the attempt limit. Please start setup again.</p>
+            {% endif %}
+            {% if mfaError %}
+            <p class="error-message" role="alert">{{ mfaError }}</p>
+            {% endif %}
+
+            {% if mfa.enabled %}
+            <p class="mfa-status">
+                Status: <strong>Enabled</strong>
+                ({% if mfa.method == "TOTP" %}Authenticator app{% else %}Email code{% endif %})
+            </p>
+            <p class="mfa-meta">Unused one-time recovery codes remaining: <strong>{{ mfa.recoveryCodesRemaining }}</strong></p>
+
+            <form class="mfa-disable-form" action="/profile/mfa/disable" method="post">
+                <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                <div class="field">
+                    <label for="mfa-disable-password">Confirm current password to disable MFA</label>
+                    <input type="password" id="mfa-disable-password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn--danger mfa-action-btn">Disable MFA</button>
+            </form>
+            {% else %}
+            <p class="mfa-intro">Add a second verification step when signing in. Choose either an authenticator app or a 6-digit email code.</p>
+            <div class="mfa-setup-actions">
+                <form action="/profile/mfa/setup/totp" method="post">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                    <button type="submit" class="btn btn--primary mfa-action-btn">Set up authenticator app</button>
+                </form>
+                <form action="/profile/mfa/setup/email" method="post">
+                    <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+                    <button type="submit" class="btn mfa-action-btn mfa-secondary-btn"{% if not mfa.emailDeliveryAvailable %} disabled{% endif %}>Set up email code</button>
+                </form>
+            </div>
+            {% if not mfa.emailDeliveryAvailable %}
+            <p class="mfa-meta">Email verification is currently unavailable. Use an authenticator app instead.</p>
+            {% endif %}
+            {% endif %}
+        </section>
+        {% endif %}
 
         <h2 class="section-heading">Order History</h2>
 
