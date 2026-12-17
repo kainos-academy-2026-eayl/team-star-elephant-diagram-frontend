@@ -4,45 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account | Shop</title>
+    <title>My Account | Sedshed</title>
+    <link rel="stylesheet" href="/site.css">
     <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body>
-    <header class="navbar">
-        <a href="/products" class="navbar-brand">Home</a>
-
-        <input type="checkbox" id="menu-toggle" class="menu-toggle">
-        <label for="menu-toggle" class="menu-button">
-            <span>Menu</span>
-            <span class="menu-arrow"></span>
-        </label>
-
-        <nav class="dropdown">
-            <ul class="category-links">
-                <li><a href="/products">All</a></li>
-                <li><a href="/products?category=Category1">Category 1</a></li>
-                <li><a href="/products?category=Category2">Category 2</a></li>
-                <li><a href="/products?category=Category3">Category 3</a></li>
-            </ul>
-
-            <div class="dropdown-actions">
-                <a href="/profile" class="action-button">Account</a>
-                <a href="/basket" class="action-button">Basket <span class="basket-count">{{ basketCount or 0 }}</span></a>
-            </div>
-        </nav>
-    </header>
-
-    <div class="search-bar">
-        <form action="/products" method="get" class="search-form">
-            <input type="search" name="q" placeholder="Search products">
-            <button type="submit">Search</button>
-        </form>
-    </div>
+<body class="site">
+    {% set cartCount = cartCount or basketCount or 0 %}
+    {% include "partials/site-header.njk" %}
 
     <main class="container">
-        <h1 class="section-heading">My Account</h1>
-        <form action="/logout" method="post"><input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}"><button type="submit">Log out</button></form>
+        <div class="profile-header">
+            <h1 class="section-heading">My Account</h1>
+            <form action="/logout" method="post"><input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}"><button type="submit" class="btn btn--secondary profile-signout">Log out</button></form>
+        </div>
 
         <section class="profile-card">
             <h2>Your details</h2>
@@ -196,6 +171,8 @@
         </section>
         {% endif %}
     </main>
+
+    {% include "partials/site-menu.njk" %}
 </body>
 
 </html>

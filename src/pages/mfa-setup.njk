@@ -4,17 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set up Two-Factor Authentication | Shop</title>
+    <title>Set up Two-Factor Authentication | Sedshed</title>
+    <link rel="stylesheet" href="/site.css">
     <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body>
-    <header class="navbar">
-        <a href="/products" class="navbar-brand">Home</a>
-        <div class="dropdown-actions">
-            <a href="/profile" class="action-button">Account</a>
-        </div>
-    </header>
+<body class="site">
+    {% include "partials/site-header.njk" %}
 
     <main class="container">
         <h1 class="section-heading">Set up Two-Factor Authentication</h1>
@@ -65,6 +61,8 @@
             </div>
         </section>
     </main>
+
+    {% include "partials/site-menu.njk" %}
 </body>
 
 </html>

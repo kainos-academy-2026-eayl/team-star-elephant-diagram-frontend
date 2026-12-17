@@ -4,32 +4,14 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Payment</title>
+	<title>Payment | Sedshed</title>
+	<link rel="stylesheet" href="/site.css" />
 	<link rel="stylesheet" href="/styles.css" />
 	<link rel="stylesheet" href="/payment.css" />
 </head>
 
-<body>
-	<nav class="navbar">
-		<a href="/products" class="navbar-brand">Products</a>
-
-		<input type="checkbox" id="menu-toggle" class="menu-toggle" />
-		<label for="menu-toggle" class="menu-button">
-			<span>Menu</span>
-			<span class="menu-arrow"></span>
-		</label>
-
-		<div class="dropdown">
-			<ul class="category-links">
-				<li><a href="/products">All products</a></li>
-			</ul>
-
-			<div class="dropdown-actions">
-				<a href="/login" class="action-button">Account</a>
-			</div>
-		</div>
-		<a href="/basket" class="action-button navbar-basket">Basket <span class="basket-count">0</span></a>
-	</nav>
+<body class="site">
+	{% include "partials/site-header.njk" %}
 
 	<main class="container">
 		<h1 class="section-heading">Payment</h1>
@@ -176,6 +158,8 @@
 	</main>
 
 	<script src="/payment-gateway.js" defer></script>
+
+	{% include "partials/site-menu.njk" %}
 </body>
 
 </html>

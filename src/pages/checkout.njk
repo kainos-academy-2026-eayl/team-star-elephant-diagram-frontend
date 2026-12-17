@@ -4,31 +4,14 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Order review</title>
+	<title>Order review | Sedshed</title>
+	<link rel="stylesheet" href="/site.css" />
 	<link rel="stylesheet" href="/styles.css" />
 </head>
 
-<body>
-	<nav class="navbar">
-		<a href="/products" class="navbar-brand">Products</a>
-
-		<input type="checkbox" id="menu-toggle" class="menu-toggle" />
-		<label for="menu-toggle" class="menu-button">
-			<span>Menu</span>
-			<span class="menu-arrow"></span>
-		</label>
-
-		<div class="dropdown">
-			<ul class="category-links">
-				<li><a href="/products">All products</a></li>
-			</ul>
-
-			<div class="dropdown-actions">
-				<a href="/login" class="action-button">Account</a>
-			</div>
-		</div>
-		<a href="/basket" class="action-button navbar-basket">Basket <span class="basket-count">0</span></a>
-	</nav>
+<body class="site">
+	{% set cartCount = cartCount or (checkout.itemCount if checkout else 0) %}
+	{% include "partials/site-header.njk" %}
 
 	<main class="container">
 		<h1 class="section-heading">Order review</h1>
@@ -93,6 +76,8 @@
 		</div>
 		{% endif %}
 	</main>
+
+	{% include "partials/site-menu.njk" %}
 </body>
 
 </html>
