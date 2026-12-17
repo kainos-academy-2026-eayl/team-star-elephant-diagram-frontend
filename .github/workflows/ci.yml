@@ -81,7 +81,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: kainos-academy-2026-eayl/team-star-elephant-diagram-backend
-          ref: main
+          # KAN-47 backend SSO revision; switch back to main after the backend PR merges.
+          ref: 3a9cc34e380d3530614711a8a9cda4da3ddb76f3
           path: backend
      
 
