@@ -18,14 +18,39 @@ const MFA_CHALLENGE_COOKIE_OPTIONS = {
 	path: "/login/mfa",
 } as const;
 
-function readMfaChallengeCookie(req: Request): string | undefined {
+const ADMIN_SSO_STATE_COOKIE = "adminSsoState";
+const ADMIN_SSO_STATE_COOKIE_OPTIONS = {
+	httpOnly: true,
+	secure: true,
+	// Lax allows top-level cross-site GET callback redirects from Microsoft Entra ID.
+	sameSite: "lax",
+	path: "/admin/sso",
+} as const;
+
+const ADMIN_SSO_REASON_MESSAGES: Readonly<Record<string, string>> = {
+	mfa_required:
+		"Multi-factor authentication is required for staff sign-in. Complete MFA with your company account and try again.",
+	unmapped:
+		"Your company account is not provisioned for staff access. Contact an administrator.",
+	invalid_state:
+		"Your sign-in session expired or could not be verified. Please try again.",
+	sso_unavailable:
+		"Company SSO is not configured yet. Contact an administrator.",
+	sso_failed: "Company SSO sign-in could not be completed. Please try again.",
+};
+
+function readSingleTokenCookie(req: Request, name: string): string | undefined {
 	const matches = (req.get("cookie") ?? "")
 		.split(";")
 		.map((part) => part.trim())
-		.filter((part) => part.startsWith(`${MFA_CHALLENGE_COOKIE}=`));
+		.filter((part) => part.startsWith(`${name}=`));
 	if (matches.length !== 1) return undefined;
-	const value = matches[0]?.slice(MFA_CHALLENGE_COOKIE.length + 1);
+	const value = matches[0]?.slice(name.length + 1);
 	return value && /^[A-Za-z0-9._-]+$/.test(value) ? value : undefined;
+}
+
+function readMfaChallengeCookie(req: Request): string | undefined {
+	return readSingleTokenCookie(req, MFA_CHALLENGE_COOKIE);
 }
 
 // Reads the unverified method claim for prompt copy only; the backend verifies every token.
@@ -54,10 +79,14 @@ export class AuthController {
 	constructor(
 		private readonly authService: AuthService,
 		private readonly sessions: SessionService,
+		private readonly publicOrigin?: string,
 	) {}
 
 	async getLogin(req: Request, res: Response, admin = false): Promise<void> {
 		const mfaExpired = !admin && req.query.mfaExpired === "1";
+		const reason =
+			admin && typeof req.query.reason === "string" ? req.query.reason : "";
+		const ssoError = admin ? ADMIN_SSO_REASON_MESSAGES[reason] : undefined;
 		res.render("login", {
 			admin,
 			cartCount: await getCartCount(this.sessions, req, res),
@@ -67,11 +96,109 @@ export class AuthController {
 			...(admin
 				? {
 						returnTo: safeAdminReturnTo(req.query.returnTo),
-						sessionExpired: req.query.reason === "expired",
-						forbidden: req.query.reason === "forbidden",
+						sessionExpired: reason === "expired",
+						forbidden: reason === "forbidden",
+						...(ssoError ? { error: ssoError } : {}),
 					}
 				: {}),
 		});
+	}
+
+	async postAdminSsoStart(req: Request, res: Response): Promise<void> {
+		const returnTo = safeAdminReturnTo(req.body?.returnTo);
+		const origin = this.resolvePublicOrigin(req);
+		if (!origin) {
+			res.status(400).render("login", {
+				admin: true,
+				...(returnTo ? { returnTo } : {}),
+				error: "Unable to determine callback address for SSO sign-in.",
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+			return;
+		}
+		try {
+			const started = await this.authService.startAdminSso(
+				`${origin}/admin/sso/callback`,
+				returnTo,
+			);
+			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+			res.cookie(ADMIN_SSO_STATE_COOKIE, started.stateToken, {
+				...ADMIN_SSO_STATE_COOKIE_OPTIONS,
+				maxAge: started.expiresIn * 1000,
+			});
+			res.redirect(303, started.authorizationUrl);
+		} catch (error) {
+			const rejected =
+				error instanceof BackendApiError &&
+				[400, 429, 503].includes(error.status);
+			if (!rejected) console.error("Admin SSO start failed", error);
+			res.status(rejected ? error.status : 503).render("login", {
+				admin: true,
+				...(returnTo ? { returnTo } : {}),
+				error: rejected
+					? error.message
+					: "Company SSO is temporarily unavailable. Please try again.",
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+		}
+	}
+
+	async getAdminSsoCallback(req: Request, res: Response): Promise<void> {
+		res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+		const stateToken = readSingleTokenCookie(req, ADMIN_SSO_STATE_COOKIE);
+		res.clearCookie(ADMIN_SSO_STATE_COOKIE, ADMIN_SSO_STATE_COOKIE_OPTIONS);
+
+		if (typeof req.query.error === "string" && req.query.error) {
+			res.redirect(303, "/admin/login?reason=sso_failed");
+			return;
+		}
+
+		const code = typeof req.query.code === "string" ? req.query.code : "";
+		const state = typeof req.query.state === "string" ? req.query.state : "";
+		if (!code || !state || !stateToken) {
+			res.redirect(303, "/admin/login?reason=invalid_state");
+			return;
+		}
+
+		try {
+			const response = await this.authService.exchangeAdminSso(
+				code,
+				state,
+				stateToken,
+			);
+			this.sessions.establish(res, {
+				result: response.result,
+				cookies: response.cookies,
+			});
+			res.redirect(
+				303,
+				safeAdminReturnTo(response.result.returnTo) ?? "/admin",
+			);
+		} catch (error) {
+			const reason =
+				error instanceof BackendApiError &&
+				error.flags.reason &&
+				error.flags.reason in ADMIN_SSO_REASON_MESSAGES
+					? error.flags.reason
+					: "sso_failed";
+			if (!(error instanceof BackendApiError)) {
+				console.error("Admin SSO callback failed", error);
+			}
+			res.redirect(303, `/admin/login?reason=${encodeURIComponent(reason)}`);
+		}
+	}
+
+	private resolvePublicOrigin(req: Request): string | undefined {
+		if (this.publicOrigin?.trim()) {
+			return new URL(this.publicOrigin.trim()).origin;
+		}
+		const host = req.get("host");
+		if (!host) return undefined;
+		try {
+			return new URL(`${req.protocol}://${host}`).origin;
+		} catch {
+			return undefined;
+		}
 	}
 
 	async getMfaVerify(req: Request, res: Response): Promise<void> {
@@ -189,7 +316,18 @@ export class AuthController {
 	}
 
 	async postLogin(req: Request, res: Response, admin = false): Promise<void> {
-		await this.submit("login", req, res, admin);
+		if (admin) {
+			const returnTo = safeAdminReturnTo(req.body?.returnTo);
+			res.status(403).render("login", {
+				admin: true,
+				...(returnTo ? { returnTo } : {}),
+				error:
+					"Local admin password login is disabled. Sign in with company SSO.",
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
+			return;
+		}
+		await this.submit("login", req, res, false);
 	}
 
 	async logout(req: Request, res: Response): Promise<void> {

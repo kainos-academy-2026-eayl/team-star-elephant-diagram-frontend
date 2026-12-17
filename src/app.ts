@@ -62,7 +62,11 @@ export function createApp({
 	app.use(securityHeaders);
 	const api = new BackendApi(apiBaseUrl, fetchApi);
 	const sessions = new SessionService(api);
-	const authController = new AuthController(new AuthService(api), sessions);
+	const authController = new AuthController(
+		new AuthService(api),
+		sessions,
+		publicOrigin,
+	);
 	const adminService = new AdminService(sessions);
 	const adminController = new AdminController(adminService);
 	const inventoryController = new InventoryController(

@@ -19,6 +19,16 @@ export function isMfaChallengeResponse(
 	return "mfaRequired" in result && result.mfaRequired === true;
 }
 
+export interface AdminSsoStartResponse {
+	authorizationUrl: string;
+	stateToken: string;
+	expiresIn: number;
+}
+
+export interface AdminSsoExchangeResponse extends LoginResponse {
+	returnTo?: string;
+}
+
 export class AuthService {
 	constructor(private readonly api: BackendApi) {}
 
@@ -30,6 +40,23 @@ export class AuthService {
 		return this.api.requestWithResponse<CustomerLoginResponse>(
 			admin ? "/admin/login" : "/login",
 			details,
+		);
+	}
+
+	async startAdminSso(
+		redirectUri: string,
+		returnTo?: string,
+	): Promise<AdminSsoStartResponse> {
+		return this.api.request<AdminSsoStartResponse>("/admin/sso/start", {
+			redirectUri,
+			...(returnTo ? { returnTo } : {}),
+		});
+	}
+
+	async exchangeAdminSso(code: string, state: string, stateToken: string) {
+		return this.api.requestWithResponse<AdminSsoExchangeResponse>(
+			"/admin/sso/exchange",
+			{ code, state, stateToken },
 		);
 	}
 

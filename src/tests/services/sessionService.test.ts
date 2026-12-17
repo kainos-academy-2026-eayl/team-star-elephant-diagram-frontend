@@ -37,27 +37,24 @@ const credentials = () =>
 	});
 
 describe("persistent authentication", () => {
-	it.each(["/login", "/admin/login"])(
-		"accepts same-origin HTTPS login at %s",
-		async (path) => {
-			const api = vi.fn<typeof fetch>().mockResolvedValueOnce(credentials());
-			const result = await request(
-				createApp({ fetch: api, trustedProxy: "loopback" }),
-			)
-				.post(path)
-				.set("Host", "localhost:3000")
-				.set("Origin", "https://localhost:3000")
-				.set("X-Forwarded-Proto", "https")
-				.set("Cookie", withCsrfCookie())
-				.type("form")
-				.send(
-					withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
-				);
-			expect(result.status).toBe(303);
-			expect(result.headers["set-cookie"]).toHaveLength(2);
-			expect(api).toHaveBeenCalledTimes(1);
-		},
-	);
+	it("accepts same-origin HTTPS login at /login", async () => {
+		const api = vi.fn<typeof fetch>().mockResolvedValueOnce(credentials());
+		const result = await request(
+			createApp({ fetch: api, trustedProxy: "loopback" }),
+		)
+			.post("/login")
+			.set("Host", "localhost:3000")
+			.set("Origin", "https://localhost:3000")
+			.set("X-Forwarded-Proto", "https")
+			.set("Cookie", withCsrfCookie())
+			.type("form")
+			.send(
+				withCsrfBody({ email: "ada@example.com", password: "correct-horse" }),
+			);
+		expect(result.status).toBe(303);
+		expect(result.headers["set-cookie"]).toHaveLength(2);
+		expect(api).toHaveBeenCalledTimes(1);
+	});
 
 	it("strips the backend cookie domain while preserving refresh-cookie expiry", async () => {
 		const api = vi.fn<typeof fetch>().mockResolvedValueOnce(
@@ -372,33 +369,31 @@ describe("persistent authentication", () => {
 		).toBe("POST");
 	});
 
-	it("offers a working separate admin login", async () => {
+	it("offers a separate SSO admin login and establishes session on callback", async () => {
 		const api = vi.fn<typeof fetch>().mockResolvedValueOnce(credentials());
 		const app = createApp({ fetch: api });
 		const form = await request(app).get("/admin/login");
-		expect(form.text).toContain('action="/admin/login"');
+		expect(form.text).toContain('action="/admin/sso/start"');
 		const result = await request(app)
-			.post("/admin/login")
-			.set("Cookie", withCsrfCookie())
-			.type("form")
-			.send(
-				withCsrfBody({
-					email: "admin@example.com",
-					password: "correct-horse",
-				}),
-			);
+			.get("/admin/sso/callback?code=c1&state=s1")
+			.set("Cookie", "adminSsoState=st1");
 		expect(result.status).toBe(303);
 		expect(result.headers.location).toBe("/admin");
-		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/login");
-		expect(result.headers["set-cookie"]).toHaveLength(2);
+		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/sso/exchange");
+		const cookies = Array.isArray(result.headers["set-cookie"])
+			? result.headers["set-cookie"]
+			: [];
+		expect(cookies.some((c) => c.startsWith("accessToken="))).toBe(true);
+		expect(cookies.some((c) => c.startsWith("refreshToken="))).toBe(true);
+		expect(cookies.some((c) => c.startsWith("adminSsoState=;"))).toBe(true);
 	});
 
 	it("keeps admin login dispatch for case-insensitive URLs with trailing slashes", async () => {
-		const api = vi.fn<typeof fetch>().mockResolvedValueOnce(credentials());
+		const api = vi.fn<typeof fetch>();
 		const app = createApp({ fetch: api });
 		const form = await request(app).get("/ADMIN/LOGIN/");
 		expect(form.text).toContain('<h1 class="login__title">Admin log in</h1>');
-		expect(form.text).toContain('action="/admin/login"');
+		expect(form.text).toContain('action="/admin/sso/start"');
 
 		const result = await request(app)
 			.post("/ADMIN/LOGIN/")
@@ -410,9 +405,8 @@ describe("persistent authentication", () => {
 					password: "correct-horse",
 				}),
 			);
-		expect(result.status).toBe(303);
-		expect(result.headers.location).toBe("/admin");
-		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/login");
+		expect(result.status).toBe(403);
+		expect(api).not.toHaveBeenCalled();
 	});
 
 	it("rejects login responses missing actual tokens instead of pretending a session exists", async () => {
