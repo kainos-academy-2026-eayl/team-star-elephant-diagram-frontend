@@ -31,8 +31,19 @@ const DEFAULT_PROFILE = {
 	amr: ["pwd", "mfa"],
 };
 
-let nextProfile = { ...DEFAULT_PROFILE };
+const profiles = new Map();
 const issuedCodes = new Map();
+
+function readCookie(req, name) {
+	const header = req.headers.cookie ?? "";
+	for (const part of header.split(";")) {
+		const trimmed = part.trim();
+		if (trimmed.startsWith(`${name}=`)) {
+			return trimmed.slice(name.length + 1);
+		}
+	}
+	return undefined;
+}
 
 function b64url(input) {
 	return Buffer.from(input).toString("base64url");
@@ -65,17 +76,18 @@ const server = createServer(async (req, res) => {
 		return;
 	}
 
-	if (req.method === "POST" && url.pathname === "/__control/next") {
+	if (req.method === "POST" && url.pathname === "/__control/profiles") {
 		const raw = await readBody(req);
 		const parsed = raw ? JSON.parse(raw) : {};
-		nextProfile = {
+		const profileId = randomBytes(16).toString("hex");
+		profiles.set(profileId, {
 			oid: parsed.oid ?? DEFAULT_PROFILE.oid,
 			tid: parsed.tid ?? TENANT_ID,
 			acrs: parsed.acrs ?? DEFAULT_PROFILE.acrs,
 			amr: parsed.amr ?? DEFAULT_PROFILE.amr,
-		};
+		});
 		res.writeHead(200, { "content-type": "application/json" });
-		res.end(JSON.stringify({ ok: true }));
+		res.end(JSON.stringify({ profileId }));
 		return;
 	}
 
@@ -97,8 +109,10 @@ const server = createServer(async (req, res) => {
 		const nonce = url.searchParams.get("nonce") ?? "";
 		const codeChallenge = url.searchParams.get("code_challenge") ?? "";
 		const code = randomBytes(16).toString("hex");
-		const profile = { ...nextProfile };
-		nextProfile = { ...DEFAULT_PROFILE };
+		const profileId = readCookie(req, "mockEntraProfile");
+		const profile = (profileId && profiles.get(profileId)) ?? {
+			...DEFAULT_PROFILE,
+		};
 		issuedCodes.set(code, {
 			nonce,
 			codeChallenge,
