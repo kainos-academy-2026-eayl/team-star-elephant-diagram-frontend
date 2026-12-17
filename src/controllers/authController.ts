@@ -40,6 +40,23 @@ const ADMIN_SSO_REASON_MESSAGES: Readonly<Record<string, string>> = {
 	sso_failed: "Company SSO sign-in could not be completed. Please try again.",
 };
 
+function resolveAllowedSsoOrigin(): string {
+	const raw = process.env.ENTRA_AUTHORITY_ORIGIN?.trim();
+	if (!raw || process.env.NODE_ENV === "production") {
+		return "https://login.microsoftonline.com";
+	}
+	const parsed = new URL(raw);
+	if (
+		parsed.protocol !== "http:" ||
+		!["localhost", "127.0.0.1"].includes(parsed.hostname)
+	) {
+		throw new Error(
+			"ENTRA_AUTHORITY_ORIGIN must be a local loopback HTTP origin outside production",
+		);
+	}
+	return parsed.origin;
+}
+
 function readSingleTokenCookie(req: Request, name: string): string | undefined {
 	const matches = (req.get("cookie") ?? "")
 		.split(";")
@@ -123,7 +140,7 @@ export class AuthController {
 				returnTo,
 			);
 			const parsedAuthUrl = new URL(started.authorizationUrl);
-			if (parsedAuthUrl.origin !== "https://login.microsoftonline.com") {
+			if (parsedAuthUrl.origin !== resolveAllowedSsoOrigin()) {
 				throw new Error("Untrusted SSO authorization origin");
 			}
 			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
