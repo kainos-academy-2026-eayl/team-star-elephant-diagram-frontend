@@ -147,6 +147,12 @@
 	background: var(--sed-purple-dark);
 }
 
+.site .auth-submit--link {
+	display: inline-block;
+	text-align: center;
+	text-decoration: none;
+}
+
 .mfa-resend-form {
 	display: flex;
 }

@@ -1577,10 +1577,12 @@ describe("app", () => {
 				);
 				const res = await request(createApp({ fetch: fetchApi }))
 					.get("/admin/sso/callback?code=entra-code&state=state-1")
-					.set("Cookie", "adminSsoState=state-token-1");
+					.set("Cookie", "__Host-adminSsoState=state-token-1");
 
-				expect(res.status).toBe(303);
-				expect(res.headers.location).toBe("/admin/users?q=ada&page=2");
+				expect(res.status).toBe(200);
+				expect(res.text).toContain(
+					'content="0;url=/admin/users?q=ada&amp;page=2"',
+				);
 			});
 
 			it.each([
@@ -1609,10 +1611,10 @@ describe("app", () => {
 					);
 					const res = await request(createApp({ fetch: fetchApi }))
 						.get("/admin/sso/callback?code=entra-code&state=state-1")
-						.set("Cookie", "adminSsoState=state-token-1");
+						.set("Cookie", "__Host-adminSsoState=state-token-1");
 
-					expect(res.status).toBe(303);
-					expect(res.headers.location).toBe("/admin");
+					expect(res.status).toBe(200);
+					expect(res.text).toContain('content="0;url=/admin"');
 				},
 			);
 

@@ -19,15 +19,7 @@ export function createAuthRoutes(authController: AuthController): Router {
 		next();
 	});
 	router.use(
-		[
-			"/login",
-			"/login/mfa",
-			"/login/mfa/resend",
-			"/admin/login",
-			"/admin/sso/start",
-			"/admin/sso/callback",
-			"/logout",
-		],
+		["/login", "/login/mfa", "/login/mfa/resend", "/admin/login", "/logout"],
 		(req, res, next) => {
 			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			const origin = req.get("origin");
@@ -44,6 +36,8 @@ export function createAuthRoutes(authController: AuthController): Router {
 			next();
 		},
 	);
+	// SSO routes rely on global csrfProtection({ publicOrigin }) rather than a Host-only origin check.
+	router.use(["/admin/sso/start", "/admin/sso/callback"], noStore);
 	router.use("/register", noStore);
 	router.get("/admin/login", (req, res) =>
 		authController.getLogin(req, res, true),

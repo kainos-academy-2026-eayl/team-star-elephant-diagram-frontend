@@ -376,16 +376,18 @@ describe("persistent authentication", () => {
 		expect(form.text).toContain('action="/admin/sso/start"');
 		const result = await request(app)
 			.get("/admin/sso/callback?code=c1&state=s1")
-			.set("Cookie", "adminSsoState=st1");
-		expect(result.status).toBe(303);
-		expect(result.headers.location).toBe("/admin");
+			.set("Cookie", "__Host-adminSsoState=st1");
+		expect(result.status).toBe(200);
+		expect(result.text).toContain('content="0;url=/admin"');
 		expect(String(api.mock.calls[0]?.[0])).toContain("/admin/sso/exchange");
 		const cookies = Array.isArray(result.headers["set-cookie"])
 			? result.headers["set-cookie"]
 			: [];
 		expect(cookies.some((c) => c.startsWith("accessToken="))).toBe(true);
 		expect(cookies.some((c) => c.startsWith("refreshToken="))).toBe(true);
-		expect(cookies.some((c) => c.startsWith("adminSsoState=;"))).toBe(true);
+		expect(cookies.some((c) => c.startsWith("__Host-adminSsoState=;"))).toBe(
+			true,
+		);
 	});
 
 	it("keeps admin login dispatch for case-insensitive URLs with trailing slashes", async () => {

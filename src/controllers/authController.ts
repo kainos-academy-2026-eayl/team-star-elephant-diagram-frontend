@@ -18,13 +18,14 @@ const MFA_CHALLENGE_COOKIE_OPTIONS = {
 	path: "/login/mfa",
 } as const;
 
-const ADMIN_SSO_STATE_COOKIE = "adminSsoState";
+const ADMIN_SSO_STATE_COOKIE = "__Host-adminSsoState";
 const ADMIN_SSO_STATE_COOKIE_OPTIONS = {
 	httpOnly: true,
 	secure: true,
-	// Lax allows top-level cross-site GET callback redirects from Microsoft Entra ID.
+	// Lax allows top-level cross-site GET callback redirects from Microsoft Entra ID,
+	// and __Host- (Secure, Path=/, no Domain) prevents sibling-subdomain cookie injection.
 	sameSite: "lax",
-	path: "/admin/sso",
+	path: "/",
 } as const;
 
 const ADMIN_SSO_REASON_MESSAGES: Readonly<Record<string, string>> = {
@@ -121,12 +122,26 @@ export class AuthController {
 				`${origin}/admin/sso/callback`,
 				returnTo,
 			);
+			const parsedAuthUrl = new URL(started.authorizationUrl);
+			if (parsedAuthUrl.origin !== "https://login.microsoftonline.com") {
+				throw new Error("Untrusted SSO authorization origin");
+			}
 			res.set("Cache-Control", NO_STORE_CACHE_CONTROL);
 			res.cookie(ADMIN_SSO_STATE_COOKIE, started.stateToken, {
 				...ADMIN_SSO_STATE_COOKIE_OPTIONS,
 				maxAge: started.expiresIn * 1000,
 			});
-			res.redirect(303, started.authorizationUrl);
+			// Render a same-origin transition document so Chromium's form-action 'self' CSP
+			// does not block redirecting a POST form submission to Microsoft Entra ID.
+			res.status(200).render("admin-sso-transition", {
+				title: "Redirecting to Microsoft SSO",
+				heading: "Continuing to Microsoft sign-in",
+				message:
+					"You are being redirected to Microsoft Entra ID to sign in with MFA.",
+				buttonLabel: "Continue to Microsoft sign-in",
+				targetUrl: parsedAuthUrl.toString(),
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
 		} catch (error) {
 			const rejected =
 				error instanceof BackendApiError &&
@@ -170,10 +185,17 @@ export class AuthController {
 				result: response.result,
 				cookies: response.cookies,
 			});
-			res.redirect(
-				303,
-				safeAdminReturnTo(response.result.returnTo) ?? "/admin",
-			);
+			const targetUrl = safeAdminReturnTo(response.result.returnTo) ?? "/admin";
+			// Render a same-origin landing page so the next navigation is same-site and
+			// Chromium includes the newly issued SameSite=Strict session cookies.
+			res.status(200).render("admin-sso-transition", {
+				title: "Signing you in",
+				heading: "Sign-in complete",
+				message: "Taking you to the staff portal now.",
+				buttonLabel: "Continue to staff portal",
+				targetUrl,
+				cartCount: await getCartCount(this.sessions, req, res),
+			});
 		} catch (error) {
 			const reason =
 				error instanceof BackendApiError &&
